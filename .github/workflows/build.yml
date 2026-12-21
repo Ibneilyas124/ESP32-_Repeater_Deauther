@@ -18,17 +18,6 @@ jobs:
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
 
-      - name: Patch libnet80211.a for raw 802.11 TX (deauth injection)
-        run: |
-          LIB="/opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a"
-          cp "$LIB" "$LIB.bak"
-          if [ -f lib/libnet80211.a ] && [ $(stat -c%s lib/libnet80211.a) -gt 100000 ]; then
-            cp lib/libnet80211.a "$LIB"
-            echo "Patched lib copied from repo ($(stat -c%s lib/libnet80211.a) bytes)"
-          else
-            echo "ERROR: lib/libnet80211.a missing or too small"
-            exit 1
-          fi
 
       - name: Build with ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
