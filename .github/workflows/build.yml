@@ -20,7 +20,7 @@ jobs:
 
       - name: Patch libnet80211.a for raw 802.11 TX (deauth injection)
         run: |
-          LIB="$IDF_PATH/components/esp_wifi/lib/esp32/libnet80211.a"
+          LIB="/opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a"
           cp "$LIB" "$LIB.bak"
           if [ -f lib/libnet80211.a ] && [ $(stat -c%s lib/libnet80211.a) -gt 100000 ]; then
             cp lib/libnet80211.a "$LIB"
