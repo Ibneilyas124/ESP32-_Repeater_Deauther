@@ -22,7 +22,7 @@ jobs:
         run: |
           LIB="$IDF_PATH/components/esp_wifi/lib/esp32/libnet80211.a"
           cp "$LIB" "$LIB.bak"
-          if [ -f lib/libnet80211.a ]; then
+          if [ -f lib/libnet80211.a ] && [ $(stat -c%s lib/libnet80211.a) -gt 100000 ]; then
             cp lib/libnet80211.a "$LIB"
             echo "Patched lib copied from repo"
           else
