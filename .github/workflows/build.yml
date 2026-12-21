@@ -18,6 +18,14 @@ jobs:
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
 
+      - name: Patch libnet80211.a for raw 802.11 TX (deauth injection)
+        run: |
+          LIB="$IDF_PATH/components/esp_wifi/lib/esp32/libnet80211.a"
+          cp "$LIB" "$LIB.bak"
+          objcopy --weaken-symbol=ieee80211_raw_frame_sanity_check "$LIB"
+          echo "Patched. Symbol check:"
+          xtensa-esp32-elf-nm "$LIB" | grep ieee80211_raw_frame_sanity_check || true
+
       - name: Build with ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
         with:

@@ -50,9 +50,10 @@ pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;f
 </div>
 <div class="card">
   <h2>Deauth Attack</h2>
-  <div class="row"><input placeholder="BSSID" disabled><input placeholder="Channel" style="flex:0 0 90px" disabled></div>
-  <div class="row"><button class="r" disabled>Start Deauth (disabled)</button></div>
-  <div class="note warn">Repeater safety ke liye disabled. ESP-IDF v5.x par raw injection ke liye WiFi stack patch karna parta hai — risky.</div>
+  <div class="row"><input id="dBssid" placeholder="BSSID (aa:bb:cc:dd:ee:ff)"><input id="dClient" placeholder="Client (khali = broadcast)" style="flex:0 0 160px"></div>
+  <div class="row"><button class="r" id="bDeauth" onclick="doDeauthStart()">Start Deauth</button><button class="g" onclick="doDeauthStop()">Stop</button><button class="g" onclick="doDeauthStatus()">Status</button></div>
+  <pre id="deauthAtkOut">Idle.</pre>
+  <div class="note">Active injection — repeater ki WiFi temporarily disturb ho sakti hai (expected).</div>
 </div>
 <div class="card">
   <h2>Evil Twin</h2>
@@ -139,4 +140,31 @@ function pollCap(){
 }
 async function doPmkDownload(){window.location='/api/cyber/pmkid'}
 async function doPcapDownload(){window.location='/api/cyber/pcap'}
+async function doDeauthStart(){
+  var b=$('dBssid').value.trim(), c=$('dClient').value.trim();
+  if(!b){$('deauthAtkOut').textContent='BSSID likhein';return}
+  var r=await api('/api/cyber/deauth/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bssid:b,client:c||undefined})});
+  if(r.ok){slog('Deauth started.','ok','deauthAtkOut');pollDeauth()}else slog('fail: '+r.text,'err','deauthAtkOut');
+}
+async function doDeauthStop(){
+  await api('/api/cyber/deauth/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  slog('Stopped.','warn','deauthAtkOut');
+}
+async function doDeauthStatus(){
+  var r=await api('/api/cyber/deauth/status');
+  if(!r.ok)return;
+  try{var j=JSON.parse(r.text);$('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent;}catch(e){}
+}
+var deauthIv=null;
+function pollDeauth(){
+  if(deauthIv)clearInterval(deauthIv);
+  deauthIv=setInterval(async function(){
+    var r=await api('/api/cyber/deauth/status');
+    if(!r.ok)return;
+    try{var j=JSON.parse(r.text);
+      $('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent;
+      if(!j.running){clearInterval(deauthIv);slog('Deauth finished.','ok','deauthAtkOut')}
+    }catch(e){}
+  },1000);
+}
 </script></body></html>
