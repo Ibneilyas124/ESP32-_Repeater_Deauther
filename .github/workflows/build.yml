@@ -22,9 +22,13 @@ jobs:
         run: |
           LIB="$IDF_PATH/components/esp_wifi/lib/esp32/libnet80211.a"
           cp "$LIB" "$LIB.bak"
-          objcopy --weaken-symbol=ieee80211_raw_frame_sanity_check "$LIB"
-          echo "Patched. Symbol check:"
-          xtensa-esp32-elf-nm "$LIB" | grep ieee80211_raw_frame_sanity_check || true
+          if [ -f lib/libnet80211.a ]; then
+            cp lib/libnet80211.a "$LIB"
+            echo "Patched lib copied from repo"
+          else
+            objcopy --weaken-symbol=ieee80211_raw_frame_sanity_check "$LIB"
+            echo "Patched via objcopy"
+          fi
 
       - name: Build with ESP-IDF
         uses: espressif/esp-idf-ci-action@v1
