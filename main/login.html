@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1000">
+<title>Ibn e Ilyas Technologies - WiFi Repeater</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Roboto,"Segoe UI",Arial,sans-serif;background:#fff;color:#333}
+.banner{padding:0 16px 90px;color:#fff;border-bottom:4px solid #85c20d;
+background:radial-gradient(ellipse at 75% 105%,rgba(150,210,240,.9) 0,rgba(150,210,240,0) 55%),
+radial-gradient(ellipse at 20% 0,rgba(10,110,180,.9) 0,rgba(10,110,180,0) 60%),
+linear-gradient(170deg,#1384c6 0,#2b9fdc 55%,#1b78b8 100%)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 6px;color:#bfe3f7;font-size:15px}
+.mark{width:26px;height:26px;border-radius:50%;border:2px solid #bfe3f7;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.welcome{text-align:center;font-size:clamp(17px,4.2vw,30px);margin:34px auto 6px;max-width:900px;line-height:1.35;text-wrap:balance}
+.sub{text-align:center;color:#d4ecfa;font-size:14px;margin-bottom:34px}
+.form{max-width:380px;margin:0 auto}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.row label{width:95px;text-align:right;font-size:14px}
+.row .f{flex:1;position:relative}
+.row input{width:100%;height:36px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);
+color:#fff;padding:0 8px;border-radius:3px;font-size:15px}
+.row input::placeholder{color:#d4ecfa}
+.row input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.25)}
+.show{position:absolute;right:3px;top:3px;bottom:3px;width:46px;border:none;border-radius:2px;
+background:rgba(255,255,255,.85);color:#1384c6;font-size:11px;cursor:pointer}
+.login{display:block;margin-left:101px;width:calc(100% - 101px);height:44px;border:none;border-radius:3px;
+background:#fff;color:#333;font-size:15px;cursor:pointer}
+.login:active{background:#e8f3fa}
+#err{margin:12px 0 0 101px;min-height:18px;color:#ffe08a;font-size:13px}
+.foot{text-align:center;padding:16px 10px;font-size:12px;color:#888;border-bottom:1px solid #d6e6f2}
+.foot a{color:#1384c6;text-decoration:none}
+.foot .mk{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #c3d3de;margin-bottom:6px}
+.foot .links{margin:6px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.mbox{background:#fff;border-top:4px solid #2b9fdc;border-radius:4px;max-width:420px;width:100%;max-height:92vh;overflow:auto;padding:20px;position:relative;color:#333}
+.mbox h2{margin:0 0 4px;color:#1384c6;font-size:1.15em}
+.mbox h3{margin:14px 0 6px;color:#1384c6;font-size:.95em}
+.mbox .nm{font-size:1.3em;font-weight:700;margin-bottom:8px}
+.mbox p{margin:5px 0;font-size:.92em;word-break:break-word}
+.mbox a{color:#1384c6}
+.mbox ul{margin:0;padding-left:18px;font-size:.92em;line-height:1.6}
+.mbox .q{margin-top:14px;font-style:italic;color:#666;text-align:center}
+.mclose{position:absolute;top:6px;right:12px;background:none;border:none;color:#888;font-size:24px;cursor:pointer}
+.form{width:340px;max-width:none;margin:0 auto;position:relative}
+.row{display:block;position:relative;margin-bottom:12px}
+.row label{position:absolute;right:100%;margin-right:8px;width:auto;white-space:nowrap;line-height:36px}
+.row .f{display:block}
+.login{margin-left:0;width:100%}
+#err{margin:12px 0 0;text-align:center}
+.welcome{font-size:30px}
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="top"><span class="mark">&#128225;</span>Ibn e Ilyas WiFi Repeater</div>
+  <div class="welcome">This WiFi Repeater was built by Sarfraz Qureshi</div>
+  <div class="sub">Ibn e Ilyas Technologies &middot; Secure Admin Access</div>
+  <div class="form">
+    <div class="row"><label>User Name :</label><div class="f"><input id="u" value="Sarfraz" readonly></div></div>
+    <div class="row"><label>Password :</label><div class="f">
+      <input id="p" type="password" placeholder="Enter admin password" autofocus style="padding-right:54px">
+      <button type="button" class="show" id="sh" onclick="togglePw()">SHOW</button></div></div>
+    <button class="login" onclick="doLogin()">Log In</button>
+    <div id="err"></div>
+  </div>
+</div>
+<div class="foot">
+  <span class="mk"></span>
+  <div class="links"><a href="#" onclick="openAbout();return false">About Developer</a> &nbsp;&middot;&nbsp; <a href="/tools">&#128295; WiFi Tools (no login)</a></div>
+  <div id="diagLine" style="opacity:.8"></div>
+  <div style="margin:10px 0"><input id="rqName" maxlength="30" placeholder="Your name" style="height:30px;padding:0 8px;border:1px solid #c3d3de;border-radius:3px"> <button type="button" onclick="reqAccess()" style="height:30px;padding:0 12px;border:1px solid #1384c6;background:#fff;color:#1384c6;border-radius:3px;cursor:pointer">Request internet access</button><div id="rqMsg" style="margin-top:4px;min-height:16px"></div></div>
+  <div>Copyright &copy; Ibn e Ilyas Technologies 2026. All rights reserved.</div>
+</div>
+
+<div class="modal" id="about" onclick="if(event.target===this)closeAbout()">
+  <div class="mbox">
+    <button class="mclose" onclick="closeAbout()">&times;</button>
+    <h2>About Developer</h2>
+    <div class="nm">Sarfraz Qureshi</div>
+    <p>&#128205; Naushehro Feroz, Sindh, Pakistan</p>
+    <p>&#128231; <a href="mailto:ahmedsarfraz650@gmail.com">ahmedsarfraz650@gmail.com</a></p>
+    <p>&#128172; WhatsApp: <a href="https://wa.me/923043478576">+92 304 3478576</a></p>
+    <p>&#127760; GitHub: <a href="https://github.com/Ibneilyas124">Ibneilyas124</a></p>
+    <h3>Skills</h3>
+    <ul>
+      <li>Arduino &amp; Embedded Systems</li>
+      <li>Circuit Design, Soldering &amp; Programming</li>
+      <li>Hardware &amp; Software Troubleshooting</li>
+      <li>IoT &amp; Wi-Fi Projects</li>
+      <li>Cybersecurity</li>
+    </ul>
+    <div class="q">&ldquo;Build it. Break it. Fix it. Learn from it.&rdquo;</div>
+  </div>
+</div>
+<script>
+function openAbout(){document.getElementById('about').classList.add('on');}
+function closeAbout(){document.getElementById('about').classList.remove('on');}
+fetch('/api/me').then(function(r){return r.json();}).then(function(j){
+  document.getElementById('diagLine').textContent='fw v'+j.fw+' \u00b7 factory resets: '+j.reset_count;
+}).catch(function(){});
+async function reqAccess(){
+  var m=document.getElementById('rqMsg'); m.textContent='';
+  try{
+    var r=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('rqName').value})});
+    var j=await r.json();
+    m.textContent=j.ok?'Request sent. Ask the admin to approve it.':(j.error||'Failed');
+  }catch(x){ m.textContent='Could not reach the repeater'; }
+}
+async function doLogin(){
+  const e=document.getElementById('err'); e.textContent='';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})});
+    const j=await r.json();
+    if(j.ok){ location.href='/admin'; } else { e.textContent='Wrong password'; }
+  }catch(x){ e.textContent='Could not reach the repeater'; }
+}
+document.getElementById('p').addEventListener('keydown',function(ev){ if(ev.key==='Enter') doLogin(); });
+function togglePw(){
+  var i=document.getElementById('p'); var b=document.getElementById('sh');
+  if(i.type==='password'){i.type='text';b.textContent='HIDE';} else {i.type='password';b.textContent='SHOW';}
+}
+</script>
+</body>
+</html>

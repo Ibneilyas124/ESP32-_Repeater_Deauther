@@ -1,0 +1,48 @@
+# Enable IP forwarding + NAPT (NAT) - this is what actually makes internet
+# sharing possible. This is DISABLED by default in plain Arduino-ESP32,
+# which is why ArduinoDroid-based attempts never got real internet sharing.
+CONFIG_LWIP_IP_FORWARD=y
+CONFIG_LWIP_IPV4_NAPT=y
+CONFIG_LWIP_IPV4_NAPT_PORTMAP=y
+
+# Partition table
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# More sockets/headroom for the AP + web server + NAT traffic
+CONFIG_LWIP_MAX_SOCKETS=16
+CONFIG_LWIP_TCP_MAXRTX=12
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=32
+
+# Flash size (ESP32 DevKit V1 boards are commonly 4MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+
+# Mobile browsers send bigger headers (User-Agent, Cookie, Accept-Language...)
+# than the 512-byte default the web server allows - raise the limit so the
+# admin dashboard doesn't get rejected with "header fields are too long".
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+
+
+# Bigger stack for the system event task (Wi-Fi/IP event handlers run there)
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+
+# Smaller firmware = faster/safer flashing over Android USB (default is -Og debug)
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Bigger TCP window/buffers = meaningfully faster speed-test and general
+# throughput over WiFi (default window is quite small and caps real-world speed)
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
+CONFIG_LWIP_UDP_RECVMBOX_SIZE=16
+CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=32
+
+
+# OTA: bootloader rolls back to the previous app if the new one never marks itself valid
+CONFIG_APP_ROLLBACK_ENABLE=y
+
+# Online update over HTTPS (GitHub): certificate bundle for TLS verification
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y

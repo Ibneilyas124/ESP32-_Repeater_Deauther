@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1000">
+<title>WiFi Tools - Ibn e Ilyas Technologies</title>
+<style>
+/* tools-huawei */
+:root{--accent:#2f8fdc;--accent2:#1a73c4;--bad:#d9534f;--ok:#2e9e5b;--orange:#e8731a;--line:#d5dde6}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#333;background:#f5f8fc;min-width:1000px}
+a{color:var(--accent2)}
+.top{height:46px;background:linear-gradient(#69bdf2,#4fa9e6);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.top .model{font-size:17px;font-weight:bold}
+.top .right{font-size:12px}
+.top .right a{color:#fff;text-decoration:none}
+.top .right a:hover{text-decoration:underline}
+.top .right i{font-style:normal;margin:0 8px;opacity:.7}
+.wrap{display:flex;min-height:calc(100vh - 46px - 38px)}
+.nav{width:92px;background:#fff;border-right:1px solid var(--line);flex:none}
+.nav button{display:block;width:100%;text-align:center;padding:14px 4px 12px;color:#555;background:#fff;border:0;border-radius:0;border-bottom:1px solid #eef2f6;font-size:11px;cursor:pointer;position:relative}
+.nav button .ic{display:block;font-size:22px;line-height:26px;color:#7b8794}
+.nav button:hover{background:#f1f7fd}
+.nav button.on{background:#e6f2fc;color:var(--accent2);font-weight:bold}
+.nav button.on .ic{color:var(--accent2)}
+.nav button.on:after{content:"";position:absolute;right:0;top:50%;margin-top:-5px;border:5px solid transparent;border-right-color:#f5f8fc}
+.main{flex:1;padding:18px 26px;min-width:0;max-width:760px}
+h1.title{font-size:20px;font-weight:normal;color:#333;padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid #c9d3de}
+.desc{color:var(--orange);margin:0 0 14px;line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:0;padding:12px 14px;margin-bottom:14px}
+.card h2{color:#333;font-size:15px;font-weight:bold;margin:0 0 8px 0;padding-bottom:6px;border-bottom:1px solid #e3e8ee}
+#netBanner h2{color:#c0392b!important}
+button{font:inherit}
+button.act{background:var(--accent);color:#fff;font-weight:bold;border:1px solid var(--accent2);border-radius:3px;padding:8px;width:100%;font-size:14px;cursor:pointer}
+button.act:hover{background:var(--accent2)}
+button.act:disabled{opacity:.5}
+button.ghost{background:#fff;color:#333;border:1px solid #9aa5b1;border-radius:3px;padding:5px 14px;font-size:12px;cursor:pointer}
+button.ghost:hover{background:#eaf4fd;border-color:var(--accent)}
+select{background:#fff;color:#333;border:1px solid #aeb7c0;border-radius:3px;padding:4px 8px;height:28px;font:inherit}
+small.h{color:#6b7885;display:block;margin:4px 0;font-size:12px;line-height:1.5}
+.net{border:1px solid var(--line);padding:9px 12px;margin-top:-1px;background:#fff}
+.net:hover{background:#f1f7fd}
+.net .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.net .n{font-weight:bold;font-size:14px;word-break:break-all}
+.net .m{font-size:12px;color:#7b8794;margin-top:4px;line-height:1.55}
+.tag{display:inline-block;font-size:11px;border-radius:9px;padding:1px 8px;margin-right:4px;background:#e9ecef;color:#555}
+.tag.bad{background:#fbe4e2;color:#c0392b}.tag.warn{background:#fdf0dc;color:#a8620f}.tag.ok{background:#e3f5ea;color:#2e7d4f}.tag.me{background:#e1effb;color:#1a73c4}
+.bar{height:6px;border-radius:3px;background:#e3e8ee;margin-top:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#d9534f,#f0b030,#2e9e5b)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:8px;background:#fff;border-bottom:2px solid #9aa5b1;background-image:repeating-linear-gradient(to top,transparent 0,transparent 21px,#eef2f6 21px,#eef2f6 22px)}
+.chart div{flex:1;text-align:center;font-size:10px;color:#6b7885;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.chart div i{display:block;background:#7fbfe9;min-height:2px}
+.chart div.cur i{background:var(--accent2)}
+.chart div.best i{background:#f0b030}
+.pill{padding:9px 14px;font-weight:bold;text-align:center;margin-bottom:8px;border:1px solid transparent}
+.pill.ok{background:#e3f5ea;color:#2e7d4f;border-color:#bfe3cc}.pill.watch{background:#fdf0dc;color:#a8620f;border-color:#f0d6a6}.pill.attack{background:#fbe4e2;color:#c0392b;border-color:#efb9b4}
+.big{font-size:1.6em;font-weight:bold;color:var(--accent2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#f5f8fc;border:1px solid var(--line);padding:8px;text-align:center}
+.box span{display:block;color:#6b7885;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;background:#fff}
+th{background:#e9ecef;color:#444}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+tr:hover td{background:#f1f7fd}
+.step{padding:7px 0;border-bottom:1px solid #eef2f6;font-size:13px}
+.step b{display:inline-block;width:22px}
+[hidden]{display:none!important}
+footer{height:38px;line-height:38px;text-align:center;background:#e9eef4;border-top:1px solid var(--line);color:#6b7885;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><span class="model">IBN E ILYAS Technologies</span></div>
+  <div class="right"><a href="/">Admin login</a><i>|</i>WiFi Tools</div>
+</div>
+<div class="wrap">
+<div class="nav">
+  <button id="tb-an" class="on" onclick="showTab('an')"><span class="ic">&#128246;</span>Analyzer</button>
+  <button id="tb-de" onclick="showTab('de')"><span class="ic">&#128737;</span>Deauth</button>
+  <button id="tb-sp" onclick="showTab('sp')"><span class="ic">&#9889;</span>Speed</button>
+  <button id="tb-dg" onclick="showTab('dg')"><span class="ic">&#129658;</span>Diagnose</button>
+</div>
+<div class="main">
+<h1 class="title">WiFi Tools</h1>
+<p class="desc">Public tools, no login needed. Scan nearby WiFi, watch for deauth attacks, test speed and diagnose your internet.</p>
+
+<!-- ============ ANALYZER ============ -->
+<div id="p-an">
+  <div class="card" id="netBanner" hidden></div>
+  <div class="card">
+    <h2>WiFi Analyzer</h2>
+    <small class="h">Scans nearby networks (including hidden ones: name blank, BSSID still shown). The repeater's WiFi pauses for a few seconds while scanning.</small>
+    <button class="act" id="scanBtn" onclick="startScan()">Scan now</button>
+    <div id="scanMsg" class="h" style="margin-top:6px"></div>
+  </div>
+  <div id="scanOut" hidden>
+    <div class="card"><h2>Channel congestion (2.4 GHz)</h2><div id="chart" class="chart"></div><small class="h" id="chartNote"></small></div>
+    <div class="card" id="warnCard" hidden><h2>&#9888;&#65039; Warnings</h2><div id="warns"></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2 style="margin:0" id="netCount">Networks</h2>
+        <select id="sortBy" onchange="renderNets()"><option value="rssi">Strongest first</option><option value="ch">By channel</option><option value="name">By name</option></select>
+      </div>
+      <div id="nets"></div>
+      <button class="ghost" style="margin-top:10px" onclick="lookupOnline()">Look up unknown vendors online</button>
+      <small class="h" id="onlineMsg"></small>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DEAUTH ============ -->
+<div id="p-de" hidden>
+  <div class="card">
+    <h2>Deauthentication attack monitor</h2>
+    <div id="dePill" class="pill ok">Loading...</div>
+    <div class="grid" id="deStats"></div>
+    <small class="h">The repeater passively listens for deauth / disassoc frames on <b>its own channel</b> (frames sent by anyone nearby). A flood of them - especially to broadcast - is the signature of a deauth attack. Attacks on other channels cannot be seen. No traffic is sent by this tool.</small>
+    <div id="deEvents"></div>
+  </div>
+</div>
+
+<!-- ============ SPEED ============ -->
+<div id="p-sp" hidden>
+  <div class="card">
+    <h2>Speed test</h2>
+    <small class="h">Test 1 measures your phone &harr; repeater WiFi link. Test 2 measures real internet speed through the repeater (needs internet access and a whitelisted device).</small>
+    <button class="act" id="spBtn" onclick="runSpeed()">Start test</button>
+    <div class="grid" style="margin-top:10px">
+      <div class="box"><span>Repeater latency</span><div class="big" id="r_ping">-</div></div>
+      <div class="box"><span>Repeater jitter</span><div class="big" id="r_jit">-</div></div>
+      <div class="box"><span>Link download (Mbps)</span><div class="big" id="r_dn">-</div></div>
+      <div class="box"><span>Link upload (Mbps)</span><div class="big" id="r_up">-</div></div>
+      <div class="box"><span>Internet latency</span><div class="big" id="i_ping">-</div></div>
+      <div class="box"><span>Internet jitter</span><div class="big" id="i_jit">-</div></div>
+      <div class="box"><span>Internet download (Mbps)</span><div class="big" id="i_dn">-</div></div>
+      <div class="box"><span>Internet upload (Mbps)</span><div class="big" id="i_up">-</div></div>
+    </div>
+    <small class="h" id="spMsg"></small>
+  </div>
+  <div class="card">
+    <h2>Internet responsiveness - last 12 hours</h2>
+    <small class="h">Auto-sampled every ~15 min (ping to 1.1.1.1). Taller = slower/worse; a gap in bars means it timed out.</small>
+    <div id="histChart" class="chart"></div>
+  </div>
+</div>
+
+<!-- ============ DIAGNOSE ============ -->
+<div id="p-dg" hidden>
+  <div class="card">
+    <h2>Internet diagnosis</h2>
+    <small class="h">Checks step by step: upstream WiFi, gateway, internet reachability and DNS, then tells you what to fix.</small>
+    <button class="act" id="dgBtn" onclick="runDiag()">Run diagnosis</button>
+    <div id="dgOut" style="margin-top:8px"></div>
+  </div>
+</div>
+
+</div>
+</div>
+<footer>IBN E ILYAS Technologies &middot; WiFi Tools</footer>
+
+<script>
+function $(i){return document.getElementById(i);}
+function el(t,a,x){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e;}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+var isAdmin=false, deTimer=null;
+fetch('/api/me').then(function(r){return r.json();}).then(function(j){isAdmin=!!j.admin;}).catch(function(){});
+
+
+async function loadSpeedHistory(){
+  try{
+    var r=await fetch('/api/speedhistory',{cache:'no-store'}); var j=await r.json();
+    var c=$('histChart'); c.textContent='';
+    var samples=j.samples.slice().reverse();
+    if(!samples.length){ c.appendChild(el('small',{'class':'h'},'No samples yet (device needs ~15 min of uptime).')); return; }
+    var mx=Math.max(50,Math.max.apply(null,samples.map(function(s){return s.ok?s.ms:0;})));
+    samples.forEach(function(s){
+      var d=el('div',{'class':(s.ok?'':'cur')}); var i=el('i');
+      i.style.height=(s.ok?Math.max(2,Math.round(s.ms/mx*90)):3)+'px';
+      if(!s.ok) i.style.background='#e04a4a';
+      d.appendChild(i); c.appendChild(d);
+    });
+  }catch(e){}
+}
+
+var hasInternet = null;
+async function checkOwnInternet(){
+  /* A pure reachability probe (mode:'no-cors' to a tiny, extremely reliable
+   * endpoint) - this only tells us whether THIS device can reach the open
+   * internet at all. It deliberately does NOT use api.macvendors.com for
+   * this check: that service can reject a request (e.g. a malformed MAC,
+   * or its own rate limit) without CORS headers on the error response,
+   * which makes the browser report it as a network failure even when the
+   * device's internet is completely fine - a false positive. */
+  try{
+    var ac=new AbortController(); var tm=setTimeout(function(){ac.abort();},4000);
+    await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store',signal:ac.signal});
+    clearTimeout(tm); hasInternet=true;
+  }catch(e){ hasInternet=false; }
+  var b=$('netBanner');
+  if(hasInternet===false){
+    b.hidden=false; b.style.borderColor='#e04a4a';
+    b.innerHTML='<h2 style="color:#ff9c9c">This phone has no internet through the repeater</h2>'+
+      '<small class="h">Online vendor lookups need internet on THIS device. If a MAC whitelist is active on the repeater '+
+      'and this phone/device is not on it, it only gets local access - so router-company lookups will show "Unknown". '+
+      'Ask the repeater admin to whitelist this device\'s MAC, or ask them to turn off the whitelist temporarily.</small>';
+  } else { b.hidden=true; }
+}
+checkOwnInternet();
+
+function showTab(id){
+  ['an','de','sp','dg'].forEach(function(t){ $('p-'+t).hidden=(t!==id); $('tb-'+t).className=(t===id?'on':''); });
+  if(deTimer){clearInterval(deTimer);deTimer=null;}
+  if(id==='de'){ loadDeauth(); deTimer=setInterval(loadDeauth,3000); }
+  if(id==='sp'){ loadSpeedHistory(); }
+}
+/* /tools#dg: admin ka One-Click Diagnosis link seedha Diagnose tab kholta aur check chalata hai */
+(function(){ var h=(location.hash||'').replace('#',''); if(['an','de','sp','dg'].indexOf(h)>=0){ showTab(h); if(h==='dg') runDiag(); } })();
+
+/* ---------- Vendor lookup (offline list of common router/AP makers) ---------- */
+var OUI={};
+function add(v,l){ l.split(' ').forEach(function(p){ if(p) OUI[p]=v; }); }
+add('TP-Link','50C7BF F4F26D EC086B 14CC20 14CF92 98DAC4 A0F3C1 C46E1F D807B6 E894F6 30B5C2 1C3BF3 54C80F 60E327 90F652 AC84C6 B04E26 C025E9 F81A67 18D6C7');
+add('Huawei','00E0FC 001882 001E10 00259E 00464B 04F938 101B54 20F3A3 346BD3 4846FB 548998 78F557 80FB06 8853D4 ACE215 D46E5C E0247F F4C714');
+add('ZTE','0015EB 0019C6 001E73 002293 002512 0026ED 344B50 4C09B4 5422F8 C864C7 D476EA FCC897');
+add('Tenda','C83A35 0495E6 502B73');
+add('D-Link','001195 001346 0015E9 001B11 001CF0 001E58 002191 0022B0 00265A 14D64D 1C7EE5 28107B 340804 5CD998 78542E 84C9B2 9094E4 B8A386 C0A0BB C8BE19 CCB255 F07D68');
+add('Netgear','000FB5 00095B 001B2F 001E2A 001F33 00223F 0024B2 20E52A 2C3033 6CB0CE 9C3DCF A040A0 B03956 C03F0E E091F5 10DA43 9CD36D C40415');
+add('ASUS','000C6E 000EA6 00112F 0011D8 0013D4 0015F2 001731 0018F3 001A92 001BFC 001D60 001E8C 001FC6 002215 002354 00248C 002618 00E018 08606E 1C872C 2C56DC 305A3A 3497F6 38D547 50465D 54A050 60A44C 74D02B AC220B BCEE7B D850E6 E03F49 F46D04 F832E4');
+add('Xiaomi','009EC8 0C1DAF 14F65A 28E31F 34CE00 640980 68DFDD 7451BA 8CBEBE 9C99A0 A086C6 ACF7F3 F0B429 F48B32 F8A45F FC64BA');
+add('Ubiquiti','00156D 002722 0418D6 18E829 24A43C 44D9E7 68D79A 74ACB9 788A20 802AA8 B4FBE4 DC9FDB E063DA F09FC2 FCECDA');
+add('MikroTik','000C42 2CC81B 488F5A 4C5E0C 64D154 6C3B6B 744D28 B869F4 C4AD34 CC2DE0 D401C3 D4CA6D DC2C6E E48D8C');
+add('Linksys/Cisco','000C41 000E08 000F66 001217 001310 0014BF 0016B6 001839 0018F8 001A70 001C10 001D7E 001EE5 002129 00226B 002369 00259C 20AA4B 48F8B3 586D8F C0C1C0 C8D719 00000C');
+add('Espressif (ESP32/ESP8266 device)','240AC4 30AEA4 840D8E 7C9EBD A4CF12 246F28 3C71BF 807D3A B4E62D C44F33 DC4F22 ECFABC 083AF2 10521C 349454 4C11AE 58BF25 686725 84F3EB 8CAAB5 94B97E 98CDAC A020A6 AC67B2 B8F009 BCDDC2 CC50E3 D8A01D E8DB84 F4CFA2 FCF5C4');
+add('Realtek (chipset)','00E04C');
+add('MediaTek/Ralink (chipset)','000C43');
+add('Broadcom (chipset)','001018');
+add('Qualcomm/Atheros (chipset)','00037F 001374');
+add('Nokia','A87C6E 5C5015 DCF756');
+add('Fiberhome','9052DE 60D809 2CB05D 0022A1');
+add('ZyXEL','001349 001DB0 00A0C5 1CDF0F 2C0BE9 ECC8E0 F4E29B');
+add('Sagemcom','002481 4CA56D 88D274 CC8544 F8032E');
+add('Technicolor','0026DC 3831AF 649EF3 8CE081 F4B8B5');
+add('Arris/CommScope','000CE5 000F23 0018E7 001AC7 08CC68 74A78E B0A18B');
+add('Motorola/Arris','0007ED 00248C 001676 5C353B B4C8B9');
+add('Belkin','000C41 08863B 149182 24F5A2 302303 501AC5 58D56E 68 94103E B4750E C05627 C4411E EC1A59 F4F52A');
+add('Comfast','04A159 CC206E');
+add('Totolink','000EA6 3491C7');
+add('Mercusys','5C6265 A0FA76 F0A731');
+add('GL.iNet','9CADEF');
+add('Cudy','C0A72A');
+add('Vodafone/Huawei (branded router)','88259D');
+add('HFCL','C0EEFB');
+add('C-DATA','A87A73');
+add('VSOL/V-SOL','8CA6DF');
+add('Hikvision','4C1116 8CE748 BC0722');
+add('Dahua','3C6105 90020A E01705');
+add('Apple (phone/laptop hotspot)','000A27 001EC2 0026BB 041E64 08F4AB 0CD746 149EFA 18AF61 1C1AC0 20A2E4 244B03 28E14C 2C1F23 30636B 3451C9 40331A 4C57CA 5855CA 605AB0 68967B 6C40A9 70DEE2 78D75F 7C6D62 88664D 90B21F 985FD3 A4C361 A8FAD8 B8098C BCA920 C8B5B7 D89695 DC2B2A E0ACCB E4CE8F F0DBE2 F4F951');
+add('Samsung (phone/laptop hotspot)','001377 0016DB 002454 0821EF 149DDA 1C5A3E 24118A 34145F 40163B 4837E6 5001D9 5CF8A1 68279C 7CF854 8425DB 9C3AAF A00998 A81E84 B0DF3A C0BDD1 D0176A E8508B F0E4A2');
+add('Xiaomi/Redmi (phone hotspot)','2C4D54 3822AA 5C4CA9 64B473 8CBEBE ACC1EE F0B429');
+add('OnePlus/Oppo/Vivo (phone hotspot)','2C59E5 40D855 8863DF 9C28EF C0EEFB');
+add('Google (Pixel/Nest)','3C5AB4 5460C7 6C4008 A4772F F4F5D8 F8A626');
+
+function vendorOf(mac){
+  var h=mac.replace(/[^0-9A-Fa-f]/g,'').toUpperCase(); if(h.length<6) return 'Unknown';
+  var b0=parseInt(h.substr(0,2),16), key=h.substr(0,6);
+  if(OUI[key]) return OUI[key];
+  if(b0&2){
+    var k2=('0'+(b0&~2).toString(16).toUpperCase()).slice(-2)+h.substr(2,4);
+    if(OUI[k2]) return OUI[k2]+' (virtual/guest SSID)';
+    return 'Private / virtual MAC';
+  }
+  return 'Unknown';
+}
+function isUnknown(v){ return v==='Unknown'; }
+
+/* ---------- Analyzer ---------- */
+var scanData=null;
+async function startScan(){
+  var b=$('scanBtn'); b.disabled=true; $('scanMsg').textContent='Scanning... your WiFi may pause for a few seconds.';
+  try{
+    await fetch('/api/scan/start',{method:'POST'});
+    for(var i=0;i<30;i++){
+      await sleep(1300);
+      var r=await fetch('/api/scan',{cache:'no-store'}); var j=await r.json();
+      if(j.state==='done'){ scanData=j; $('scanMsg').textContent='Scan complete.'; showScan(); break; }
+      if(j.state==='error'){ $('scanMsg').textContent='Scan failed: '+(j.error||'unknown'); break; }
+    }
+  }catch(e){ $('scanMsg').textContent='Lost connection during the scan - reconnect and try again.'; }
+  b.disabled=false;
+}
+function secClass(a){ if(a==='Open') return 'bad'; if(a==='WEP') return 'bad'; if(a==='WPA') return 'warn'; return 'ok'; }
+async function showScan(){
+  $('scanOut').hidden=false;
+  await checkOwnInternet();
+  autoLookup();
+  var nets=scanData.nets; var sc=[]; for(var c=0;c<=14;c++) sc.push(0);
+  nets.forEach(function(n){ var w=Math.max(1,n.rssi+100); for(var c=1;c<=13;c++){ var ov=Math.max(0,1-Math.abs(c-n.ch)/4); sc[c]+=ov*w; } });
+  var mx=1,best=1; for(var c=1;c<=13;c++){ if(sc[c]>mx) mx=sc[c]; if(sc[c]<sc[best]) best=c; }
+  var ch=$('chart'); ch.textContent='';
+  for(var c=1;c<=13;c++){
+    var d=el('div',{'class':(c===scanData.cur_ch?'cur':(c===best?'best':''))}); var i=el('i'); i.style.height=Math.max(2,Math.round(sc[c]/mx*90))+'px';
+    d.appendChild(i); d.appendChild(document.createTextNode(c)); ch.appendChild(d);
+  }
+  var hid=nets.filter(function(n){return !n.ssid;}).length;
+  $('chartNote').textContent='Blue = repeater channel ('+scanData.cur_ch+'), yellow = least crowded ('+best+'). While the repeater is connected to an upstream router it must use the router\'s channel.';
+  $('netCount').textContent=nets.length+' networks ('+hid+' hidden)';
+  /* warnings */
+  var warns=[]; var bySsid={};
+  nets.forEach(function(n){ if(n.ssid){ (bySsid[n.ssid]=bySsid[n.ssid]||[]).push(n); } });
+  for(var s in bySsid){ var l=bySsid[s]; var open=l.some(function(x){return x.auth==='Open';}), sec=l.some(function(x){return x.auth!=='Open';}); if(open&&sec) warns.push('"'+s+'" appears both open and protected - possible fake (evil twin) access point.'); }
+  nets.forEach(function(n){ if(scanData.ap_ssid && n.ssid===scanData.ap_ssid && n.bssid.toUpperCase()!==scanData.ap_bssid.toUpperCase()) warns.push('Another device is broadcasting YOUR repeater name "'+n.ssid+'" ('+n.bssid+') - possible evil twin.'); });
+  var wl=nets.filter(function(n){return n.auth==='Open'||n.auth==='WEP';}).length; if(wl) warns.push(wl+' nearby network(s) use Open/WEP security (weak).');
+  $('warnCard').hidden=warns.length===0; var w=$('warns'); w.textContent=''; warns.forEach(function(t){ w.appendChild(el('div',{'class':'step'},t)); });
+  renderNets();
+}
+function renderNets(){
+  if(!scanData) return; var list=scanData.nets.slice(); var m=$('sortBy').value;
+  list.sort(function(a,b){ if(m==='ch') return a.ch-b.ch||b.rssi-a.rssi; if(m==='name') return (a.ssid||'~').localeCompare(b.ssid||'~'); return b.rssi-a.rssi; });
+  var box=$('nets'); box.textContent='';
+  list.forEach(function(n){
+    var v=n.vendor||(n.vendor=vendorOf(n.bssid));
+    var card=el('div',{'class':'net'}); var t=el('div',{'class':'t'});
+    t.appendChild(el('div',{'class':'n'},n.ssid||'(hidden network)'));
+    t.appendChild(el('div',{'class':'m'},n.rssi+' dBm'));
+    card.appendChild(t);
+    var bar=el('div',{'class':'bar'}); var bi=el('i'); bi.style.width=Math.max(4,Math.min(100,2*(n.rssi+100)))+'%'; bar.appendChild(bi); card.appendChild(bar);
+    var m2=el('div',{'class':'m'});
+    m2.appendChild(el('span',{'class':'tag '+secClass(n.auth)},n.auth));
+    m2.appendChild(el('span',{'class':'tag'},'CH '+n.ch));
+    m2.appendChild(el('span',{'class':'tag'},n.bw+' MHz'));
+    var ph=[]; if(n.b) ph.push('b'); if(n.g) ph.push('g'); if(n.n) ph.push('n'); if(n.lr) ph.push('LR'); if(ph.length) m2.appendChild(el('span',{'class':'tag'},'802.11 '+ph.join('/')));
+    if(n.wps) m2.appendChild(el('span',{'class':'tag warn'},'WPS'));
+    if(n.cc) m2.appendChild(el('span',{'class':'tag'},n.cc));
+    if(scanData.ap_bssid && n.bssid.toUpperCase()===scanData.ap_bssid.toUpperCase()) m2.appendChild(el('span',{'class':'tag me'},'this repeater'));
+    if(scanData.up_bssid && n.bssid.toUpperCase()===scanData.up_bssid.toUpperCase()) m2.appendChild(el('span',{'class':'tag me'},'connected upstream'));
+    card.appendChild(m2);
+    card.appendChild(el('div',{'class':'m'},'BSSID '+n.bssid+' \u2022 '+v));
+    if(isAdmin){ var b=el('button',{'class':'ghost','style':'margin-top:6px'},'Use as upstream'); b.onclick=function(){ useUpstream(n); }; card.appendChild(b); }
+    box.appendChild(card);
+  });
+}
+async function useUpstream(n){
+  var ssid=n.ssid; if(!ssid){ ssid=prompt('This network is hidden. Enter its exact name:'); if(!ssid) return; }
+  var pw=''; if(n.auth!=='Open'){ pw=prompt('WiFi password for "'+ssid+'" (8-63 characters):'); if(pw===null) return; }
+  if(!confirm('Connect the repeater to "'+ssid+'"? It will reboot.')) return;
+  var r=await fetch('/api/wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid:ssid,password:pw})});
+  var j=await r.json(); alert(j.ok===false?('Error: '+j.error):'Saved. The repeater is rebooting - reconnect to its WiFi in ~20 s.');
+}
+async function autoLookup(){
+  if(!scanData) return; var todo=scanData.nets.filter(function(n){return isUnknown(vendorOf(n.bssid));}).slice(0,8);
+  if(!todo.length) return;
+  $('onlineMsg').textContent='Looking up unknown vendors online...';
+  await doLookup(todo);
+}
+async function lookupOnline(){
+  if(!scanData) return; var todo=scanData.nets.filter(function(n){return isUnknown(vendorOf(n.bssid));}).slice(0,10);
+  if(!todo.length){ $('onlineMsg').textContent='Nothing unknown left to look up.'; return; }
+  await doLookup(todo);
+}
+async function doLookup(todo){
+  var done=0, failed=0;
+  for(var i=0;i<todo.length;i++){
+    try{
+      var r=await fetch('https://api.macvendors.com/'+encodeURIComponent(todo[i].bssid));
+      if(r.ok){ todo[i].vendor=(await r.text()).trim(); done++; }
+      else if(r.status===429){ $('onlineMsg').textContent='The lookup service is rate-limiting us - try "Look up more" again in a minute.'; break; }
+    }catch(e){ failed++; }  /* one bad lookup shouldn't stop the rest */
+    $('onlineMsg').textContent='Looked up '+(i+1)+'/'+todo.length+'...'; renderNets(); await sleep(1200);
+  }
+  if(failed && hasInternet===false) $('onlineMsg').textContent='This device has no internet, so online lookups can\'t work - see the notice above.';
+  else if(failed) $('onlineMsg').textContent=done?('Done - found '+done+', '+failed+' lookup(s) failed.'):'The lookup service did not respond for these - try again shortly.';
+  else $('onlineMsg').textContent=done?('Done - found '+done+'.'):'No matches found for the remaining networks.';
+  renderNets();
+}
+
+/* ---------- Deauth monitor ---------- */
+async function loadDeauth(){
+  try{
+    var r=await fetch('/api/deauth',{cache:'no-store'}); var j=await r.json();
+    var p=$('dePill');
+    if(!j.enabled){ p.className='pill watch'; p.textContent='Monitor is switched off (Admin > Advanced Settings > Deauth attack monitor)'; }
+    else if(j.level==='attack'){ p.className='pill attack'; p.textContent='\u26A0 DEAUTH ATTACK SUSPECTED - '+j.count10+' frames in 10 s'+(j.targets_us?' (aimed at this repeater / its upstream!)':''); }
+    else if(j.level==='watch'){ p.className='pill watch'; p.textContent='Suspicious: '+j.count10+' deauth frames in 10 s'; }
+    else { p.className='pill ok'; p.textContent='No deauth attack detected'; }
+    var s=$('deStats'); s.textContent='';
+    [['Channel',j.channel],['Last 10 s',j.count10],['Broadcast (10 s)',j.bcast10],['Aimed at us (10 s)',j.ours10],['Total seen',j.total],['Alert at',j.thr+' / 10 s']].forEach(function(x){
+      var b=el('div',{'class':'box'}); b.appendChild(el('span',null,x[0])); b.appendChild(el('div',{'class':'big','style':'font-size:1.2em'},String(x[1]))); s.appendChild(b); });
+    var e=$('deEvents'); e.textContent='';
+    if(j.events.length){
+      var t=el('table'); var h=el('tr'); ['Ago','Type','From','To','dBm'].forEach(function(x){h.appendChild(el('th',null,x));}); t.appendChild(h);
+      j.events.forEach(function(v){ var tr=el('tr'); tr.appendChild(el('td',null,v.age+'s')); tr.appendChild(el('td',null,(v.type)+(v.ours?' *':''))); tr.appendChild(el('td',null,v.src)); tr.appendChild(el('td',null,v.dst.toUpperCase()==='FF:FF:FF:FF:FF:FF'?'ALL':v.dst)); tr.appendChild(el('td',null,String(v.rssi))); t.appendChild(tr); });
+      e.appendChild(t); e.appendChild(el('small',{'class':'h'},'* aimed at this repeater or its upstream router'));
+    }
+  }catch(x){}
+}
+
+/* ---------- Speed test ---------- */
+function stat(a){ var m=a.reduce(function(x,y){return x+y;},0)/a.length; var j=0; for(var i=1;i<a.length;i++) j+=Math.abs(a[i]-a[i-1]); return {avg:m,jit:a.length>1?j/(a.length-1):0}; }
+async function runSpeed(){
+  var b=$('spBtn'); b.disabled=true; ['r_ping','r_jit','r_dn','r_up','i_ping','i_jit','i_dn','i_up'].forEach(function(i){$(i).textContent='-';});
+  var msg=$('spMsg'); msg.textContent='Testing WiFi link to repeater...';
+  try{
+    var t=[]; for(var i=0;i<10;i++){ var s=performance.now(); await fetch('/api/ping?'+Math.random(),{cache:'no-store'}); t.push(performance.now()-s); }
+    var st=stat(t); $('r_ping').textContent=st.avg.toFixed(0)+' ms'; $('r_jit').textContent=st.jit.toFixed(0)+' ms';
+    var s0=performance.now(); var rd=await fetch('/api/speed?kb=768&_='+Math.random(),{cache:'no-store'}); var buf=await rd.arrayBuffer(); var sec=(performance.now()-s0)/1000;
+    $('r_dn').textContent=(buf.byteLength*8/sec/1e6).toFixed(1);
+    var body=new Blob([new Uint8Array(512*1024)]); s0=performance.now(); await fetch('/api/upspeed',{method:'POST',body:body}); sec=(performance.now()-s0)/1000;
+    $('r_up').textContent=(512*1024*8/sec/1e6).toFixed(1);
+  }catch(e){ msg.textContent='Link test failed: '+e; }
+  msg.textContent='Testing internet (Cloudflare)...';
+  try{
+    var t2=[]; for(var k=0;k<6;k++){ var q=performance.now(); await fetch('https://speed.cloudflare.com/__down?bytes=0&r='+Math.random(),{cache:'no-store'}); t2.push(performance.now()-q); }
+    var st2=stat(t2.slice(1)); $('i_ping').textContent=st2.avg.toFixed(0)+' ms'; $('i_jit').textContent=st2.jit.toFixed(0)+' ms';
+    var ac=new AbortController(); var tm=setTimeout(function(){ac.abort();},8000); var got=0, t0=performance.now();
+    try{ var resp=await fetch('https://speed.cloudflare.com/__down?bytes=30000000&r='+Math.random(),{cache:'no-store',signal:ac.signal}); var rd2=resp.body.getReader();
+      while(true){ var x=await rd2.read(); if(x.done) break; got+=x.value.length; $('i_dn').textContent=(got*8/((performance.now()-t0)/1000)/1e6).toFixed(1); }
+    }catch(e){} clearTimeout(tm);
+    $('i_dn').textContent=(got*8/((performance.now()-t0)/1000)/1e6).toFixed(1);
+    var chunk=new Blob([new Uint8Array(1024*1024)],{type:'text/plain'}); var sent=0; t0=performance.now();
+    for(var u=0;u<4;u++){ await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:chunk,headers:{'Content-Type':'text/plain'}}); sent+=1024*1024; $('i_up').textContent=(sent*8/((performance.now()-t0)/1000)/1e6).toFixed(1); }
+    msg.textContent='Done.';
+  }catch(e){ msg.textContent='Internet test failed. This device may have no internet access (not whitelisted?), or the browser blocked the request.'; }
+  b.disabled=false;
+}
+
+/* ---------- Diagnose ---------- */
+function step(box,ok,txt,fix){ var d=el('div',{'class':'step'}); d.appendChild(el('b',null,ok===true?'\u2705':(ok==='warn'?'\u26A0\uFE0F':'\u274C'))); d.appendChild(document.createTextNode(txt)); if(fix){ d.appendChild(el('small',{'class':'h'},'Fix: '+fix)); } box.appendChild(d); }
+async function runDiag(){
+  var b=$('dgBtn'); b.disabled=true; var out=$('dgOut'); out.textContent='Running (up to ~15 s)...';
+  try{
+    await fetch('/api/diag/start',{method:'POST'});
+    for(var i=0;i<25;i++){
+      await sleep(1000); var r=await fetch('/api/diag',{cache:'no-store'}); var j=await r.json();
+      if(j.state==='done'){ showDiag(j); b.disabled=false; return; }
+    }
+    out.textContent='Timed out.';
+  }catch(e){ out.textContent='Could not run: '+e; }
+  b.disabled=false;
+}
+function showDiag(j){
+  var o=$('dgOut'); o.textContent='';
+  if(!j.connected){ step(o,false,'Repeater is NOT connected to an upstream WiFi.','Admin > Upstream WiFi: enter the router name/password (2.4 GHz only), or pick it from the Analyzer tab.'); return; }
+  step(o,true,'Upstream: '+j.ssid+' (ch '+j.channel+', '+j.rssi+' dBm), IP '+j.ip);
+  if(j.rssi<-80) step(o,'warn','Upstream signal is weak ('+j.rssi+' dBm).','Move the repeater closer to the main router.');
+  if(j.gw==='ok'||j.gw==='refused') step(o,true,'Gateway '+j.gw_ip+' reachable ('+j.gw_ms+' ms)');
+  else step(o,'warn','Gateway '+j.gw_ip+' did not answer on port 80 (many routers hide it - not always a problem).');
+  var inet=j.inet.filter(function(x){return x.ok;});
+  if(inet.length) step(o,true,'Internet reachable: '+inet.map(function(x){return x.host+' '+x.ms+' ms';}).join(', '));
+  else step(o,false,'No internet reachable from the repeater (TCP to 1.1.1.1 / 8.8.8.8 failed).','Check that the main router itself has working internet, or that it does not block this device (MAC filter / parental control).');
+  if(j.dns_ok) step(o,true,'DNS works: google.com \u2192 '+j.dns_ip+' ('+j.dns_ms+' ms)');
+  else step(o,false,'DNS lookup failed.',inet.length?'Internet works but names do not resolve: set another DNS in Admin > Advanced Settings (8.8.8.8 / 1.1.1.1 / your ISP DNS).':'Fix the internet first, then recheck DNS.');
+  step(o,true,'Clients receive DNS '+j.client_dns+' from this repeater.',null);
+}
+</script>
+</body>
+</html>
