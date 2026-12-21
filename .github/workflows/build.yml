@@ -24,10 +24,10 @@ jobs:
           cp "$LIB" "$LIB.bak"
           if [ -f lib/libnet80211.a ] && [ $(stat -c%s lib/libnet80211.a) -gt 100000 ]; then
             cp lib/libnet80211.a "$LIB"
-            echo "Patched lib copied from repo"
+            echo "Patched lib copied from repo ($(stat -c%s lib/libnet80211.a) bytes)"
           else
-            objcopy --weaken-symbol=ieee80211_raw_frame_sanity_check "$LIB"
-            echo "Patched via objcopy"
+            echo "ERROR: lib/libnet80211.a missing or too small"
+            exit 1
           fi
 
       - name: Build with ESP-IDF
