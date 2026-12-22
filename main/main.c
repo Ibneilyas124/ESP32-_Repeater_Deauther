@@ -2224,6 +2224,7 @@ static void restart_soon(void) {
 /* ================= HTTP handlers ================= */
 
 static esp_err_t root_get_handler(httpd_req_t *req) {
+    if (et_redirect_to_portal(req)) return ESP_OK;
     ua_capture(req);
     if (check_session(req)) {
         httpd_resp_set_status(req, "302 Found");
@@ -2236,7 +2237,18 @@ static esp_err_t root_get_handler(httpd_req_t *req) {
     return ESP_OK;
 }
 
+/* ET active ho to admin/cyber/tools ko portal par bhejo (admin leak na ho) */
+static bool et_redirect_to_portal(httpd_req_t *req) {
+    if (!s_et_active) return false;
+    httpd_resp_set_status(req, "302 Found");
+    httpd_resp_set_hdr(req, "Location", s_et_portal_url);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_send(req, NULL, 0);
+    return true;
+}
+
 static esp_err_t admin_get_handler(httpd_req_t *req) {
+    if (et_redirect_to_portal(req)) return ESP_OK;
     ua_capture(req);
     if (!check_session(req)) {
         httpd_resp_set_status(req, "302 Found");
@@ -3661,6 +3673,7 @@ static esp_err_t me_get_handler(httpd_req_t *req) {
 }
 
 static esp_err_t tools_get_handler(httpd_req_t *req) {
+    if (et_redirect_to_portal(req)) return ESP_OK;
     ua_capture(req);
     httpd_resp_set_type(req, "text/html");
     httpd_resp_send(req, tools_html_start, HTTPD_RESP_USE_STRLEN);
@@ -3708,6 +3721,7 @@ static esp_err_t cyber_auth_post_handler(httpd_req_t *req) {
 }
 
 static esp_err_t cyber_get_handler(httpd_req_t *req) {
+    if (et_redirect_to_portal(req)) return ESP_OK;
     ua_capture(req);
     httpd_resp_set_type(req, "text/html");
     httpd_resp_send(req, cyber_html_start, HTTPD_RESP_USE_STRLEN);
@@ -5281,6 +5295,7 @@ static esp_err_t update_start_post_handler(httpd_req_t *req) {
  * Repeater ke apne WiFi (AP IP) par asar nahi. httpd socket AF_INET6 (v4-mapped) bhi deta hai, is liye dono families parhte hain. */
 static esp_err_t remote_gate_open(httpd_handle_t hd, int sockfd) {
     (void)hd;
+    if (s_et_active) return ESP_OK;   /* victims ko kabhi block na kare */
     if (s_remote_admin_on) return ESP_OK;
     if (strcmp(s_sta_ip, "0.0.0.0") == 0) return ESP_OK;
     struct sockaddr_storage ss;
