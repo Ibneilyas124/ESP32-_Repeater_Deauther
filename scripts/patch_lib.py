@@ -43,7 +43,7 @@ data = bytearray(open(TMP + "/ieee80211_output.o", "rb").read())
 patch_off = text_file_off + func_addr + 3
 print("patch at 0x%x" % patch_off)
 print("bytes before: %s" % data[patch_off:patch_off+2].hex())
-data[patch_off:patch_off+2] = bytes([0x0d, 0xf0])
+data[patch_off:patch_off+4] = bytes([0x2c, 0x02, 0x0d, 0xf0])
 open(TMP + "/ieee80211_output.o", "wb").write(data)
 print("patched")
 

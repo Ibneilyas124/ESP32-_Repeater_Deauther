@@ -153,7 +153,7 @@ async function doDeauthStop(){
 async function doDeauthStatus(){
   var r=await api('/api/cyber/deauth/status');
   if(!r.ok)return;
-  try{var j=JSON.parse(r.text);$('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent;}catch(e){}
+  try{var j=JSON.parse(r.text);$('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent+'  err: '+j.err;}catch(e){}
 }
 var deauthIv=null;
 function pollDeauth(){
@@ -162,7 +162,7 @@ function pollDeauth(){
     var r=await api('/api/cyber/deauth/status');
     if(!r.ok)return;
     try{var j=JSON.parse(r.text);
-      $('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent;
+      $('deauthAtkOut').textContent='running: '+j.running+'  sent: '+j.sent+'  err: '+j.err;
       if(!j.running){clearInterval(deauthIv);slog('Deauth finished.','ok','deauthAtkOut')}
     }catch(e){}
   },1000);
