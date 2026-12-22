@@ -18,17 +18,15 @@ jobs:
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
 
-      - name: Build with ESP-IDF (patched lib injection)
-        uses: espressif/esp-idf-ci-action@v1
-        with:
-          esp_idf_version: v5.2
-          target: esp32
-          path: '.'
-          extra_docker_args: '-v ${{ github.workspace }}/lib:/patched_lib:ro'
-          command: |
-            . /opt/esp/idf/export.sh
-            cp /patched_lib/libnet80211.a /opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
+      - name: Build with patched libnet80211.a (manual Docker)
+        run: |
+          docker run --rm -v $PWD:/project -w /project espressif/idf:v5.2 bash -c '
+            cp /project/lib/libnet80211.a /opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
+            cd /opt/esp/idf/components/esp_wifi/lib/esp32/
+            ar rcs libnet80211.a /project/lib/ieee80211_output.o 2>/dev/null || true
+            cd /project
             idf.py build
+          '
 
       - name: Make single padded flash image (flash at 0x0)
         run: |
