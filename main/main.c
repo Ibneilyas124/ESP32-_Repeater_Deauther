@@ -3722,12 +3722,6 @@ static void deauth_frame_build(uint8_t *buf, const uint8_t *bssid, const uint8_t
     buf[24] = 0x02; buf[25] = 0x00;          /* reason: prev auth no longer valid */
 }
 
-/* Override: allow raw deauth frames (patched libnet80211.a) */
-int ieee80211_raw_frame_sanity_check(int32_t a, int32_t b, int32_t c) {
-    (void)a; (void)b; (void)c;
-    return 0;
-}
-
 static void deauth_attack_task(void *arg) {
     uint8_t frame[26];
     int sent = 0;
