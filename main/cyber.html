@@ -111,12 +111,7 @@ async function doLogin(){
 }
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 
-(async function(){
-  try{
-    var r=await fetch('/api/cyber/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:''})});
-    if(r.ok){var lv=$('loginView'),tv=$('toolView');if(lv)lv.style.display='none';if(tv)tv.style.display='block';}
-  }catch(e){}
-})();
+
 
 var scanNets=[];
 function clearScan(){$('targets').innerHTML='Cleared.';scanNets=[]}

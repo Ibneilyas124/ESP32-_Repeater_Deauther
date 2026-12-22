@@ -3681,11 +3681,11 @@ static esp_err_t tools_get_handler(httpd_req_t *req) {
 }
 
 /* ================= Cyber page (Hydra-like) ================= */
-#define CYBER_PASSWORD ""
+#define CYBER_PASSWORD "Falcon@123"
 static char s_cyber_token[64] = "";
 
 static bool cyber_check_session(httpd_req_t *req) {
-    if (CYBER_PASSWORD[0] == 0) return true;   /* password blank = open access (testing) */
+    /* password active */
     char cookie[160];
     if (!s_cyber_token[0]) return false;
     if (httpd_req_get_hdr_value_str(req, "Cookie", cookie, sizeof(cookie)) != ESP_OK) return false;
@@ -3721,7 +3721,7 @@ static esp_err_t cyber_auth_post_handler(httpd_req_t *req) {
 }
 
 static esp_err_t cyber_get_handler(httpd_req_t *req) {
-    if (et_redirect_to_portal(req)) return ESP_OK;
+    /* ET active: cyber page allow (Stop button ke liye); password protect karega */
     ua_capture(req);
     httpd_resp_set_type(req, "text/html");
     httpd_resp_send(req, cyber_html_start, HTTPD_RESP_USE_STRLEN);
