@@ -18,7 +18,7 @@ jobs:
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
 
-      - name: Build with ESP-IDF (CI action + patched lib mount)
+      - name: Build with ESP-IDF (patched lib injection)
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: v5.2
@@ -26,6 +26,7 @@ jobs:
           path: '.'
           extra_docker_args: '-v ${{ github.workspace }}/lib:/patched_lib:ro'
           command: |
+            . /opt/esp/idf/export.sh
             cp /patched_lib/libnet80211.a /opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
             idf.py build
 
