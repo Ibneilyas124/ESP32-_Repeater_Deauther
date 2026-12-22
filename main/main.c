@@ -4758,8 +4758,9 @@ static void start_webserver(void) {
     blocklist_load();
     { char ra[4]; get_setting("remote_admin", ra, sizeof(ra)); s_remote_admin_on = (ra[0] != '0'); }
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.max_uri_handlers = 56;
+    config.max_uri_handlers = 64;
     config.stack_size = 8192;
+    config.uri_match_fn = httpd_uri_match_wildcard;   /* catch-all /* aur /et/* ke liye */
     config.open_fn = remote_gate_open;   /* remote_admin OFF: upstream IP wale connections yahin band */
     config.lru_purge_enable = true;   /* sockets bhar jayen to sab se purana idle socket band: admin page hang fix */
     httpd_handle_t server = NULL;
