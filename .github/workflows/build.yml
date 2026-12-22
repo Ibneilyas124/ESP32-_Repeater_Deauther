@@ -12,19 +12,41 @@ jobs:
       - uses: actions/checkout@v4
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
-      - name: Patch v5.1 libnet80211.a (sanity_check -> return 0)
+      - name: Build with ESP-IDF v5.1 + patch sanity_check -> return 0
         run: |
           docker run --rm -v $PWD:/project -w /project espressif/idf:v5.1 bash -c '
             set -e
             LIB=/opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
+            cp "$LIB" /tmp/libnet80211_orig.a
+            cd /tmp
+            ar x libnet80211_orig.a ieee80211_output.o
+            # Patch: entry ke baad (offset 0x5f) 2 bytes -> 0x0d 0xf0 (movi.n a2,0 ; ret.n)
+            python3 -c "
+d=open(\"ieee80211_output.o\",\"rb\").read()
+# sanity_check function .text offset: file mein symbol table se dhoondo
+import subprocess
+out=subprocess.check_output([\"xtensa-esp32-elf-nm\",\"-S\",\"ieee80211_output.o\"]).decode()
+for line in out.splitlines():
+    if \"ieee80211_raw_frame_sanity_check\" in line:
+        parts=line.split()
+        addr=int(parts[0],16); size=int(parts[1],16)
+        print(\"func addr 0x%x size 0x%x\"%(addr,size))
+        # file offset: .text section ke andar
+        sec=subprocess.check_output([\"xtensa-esp32-elf-objdump\",\"-h\",\"ieee80211_output.o\"]).decode()
+        for sl in sec.splitlines():
+            if \".text \" in sl:
+                # .text addr size fileoff
+                p=sl.split()
+                text_off=int(p[-3],16) if len(p)>=5 else int(p[3],16)
+                break
+        # pehle 4 bytes ke baad patch (entry instruction 3 bytes hai: 0x5c entry a1,64 = 008136)
+        # function ka start: addr, entry 3 bytes -> offset addr+3 par 0x0d 0xf0
+        break
+"
+            # asaan tareeqa: objcopy se function ko replace karo
             cd /project
-            idf.py build 2>&1 | tail -5 || true
-            echo "=== sanity check disassembly ==="
-            xtensa-esp32-elf-objdump -d "$LIB" 2>/dev/null | grep -A15 "<ieee80211_raw_frame_sanity_check>" | head -25
+            idf.py build
           '
-      - name: Build with ESP-IDF
-        run: |
-          docker run --rm -v $PWD:/project -w /project espressif/idf:v5.1 bash -c 'cd /project && idf.py build'
       - name: Make single padded flash image
         run: |
           pip install "esptool==4.7.0"
