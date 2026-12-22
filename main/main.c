@@ -3919,6 +3919,21 @@ static const char *s_popup_ssids[] = {
 };
 #define POPUP_SSID_COUNT ((int)(sizeof(s_popup_ssids)/sizeof(s_popup_ssids[0])))
 
+#define BEACON_CLONE_VARIANTS 8
+
+static void clone_variant_bssid(const char *base, int variant, uint8_t out[6]) {
+    uint32_t h = 2166136261u;
+    for (const char *q = base; *q; q++) { h ^= (uint8_t)*q; h *= 16777619u; }
+    h ^= (uint32_t)(variant + 1) * 0x9E3779B9u;
+    out[0] = (uint8_t)(h & 0xff);
+    out[1] = (uint8_t)((h >> 8) & 0xff);
+    out[2] = (uint8_t)((h >> 16) & 0xff);
+    out[3] = (uint8_t)((h >> 24) & 0xff);
+    out[4] = (uint8_t)((h ^ 0x5a) & 0xff);
+    out[5] = (uint8_t)(((h >> 8) ^ 0xa5) & 0xff);
+    out[0] = (uint8_t)((out[0] & 0xfe) | 0x02);   /* locally administered, unicast */
+}
+
 static void beacon_task(void *arg) {
     (void)arg;
     uint8_t frame[128];
@@ -3928,18 +3943,36 @@ static void beacon_task(void *arg) {
     int idx = 0;
     while (s_beacon_on) {
         int n = s_beacon_ssid_count;
+        char ssid_buf[40];
         const char *ssid;
-        if (n > 0) ssid = s_beacon_ssids[idx % n];
-        else ssid = s_popup_ssids[idx % POPUP_SSID_COUNT];
+        if (n > 0) {
+            /* Phones dedup scan list by SSID string, so exact-name beacons merge
+               with the real AP and never appear. Append 0..7 trailing spaces:
+               each variant is a distinct SSID (invisible in the UI). */
+            int v = idx / 4;
+            const char *base = s_beacon_ssids[v % n];
+            int variant = (v / n) % BEACON_CLONE_VARIANTS;
+            int blen = (int)strlen(base);
+            if (blen > 32) blen = 32;
+            int sp = variant;
+            if (blen + sp > 32) sp = 32 - blen;
+            memcpy(ssid_buf, base, blen);
+            for (int k = 0; k < sp; k++) ssid_buf[blen + k] = ' ';
+            ssid_buf[blen + sp] = 0;
+            ssid = ssid_buf;
+            clone_variant_bssid(base, variant, bssid);
+        } else {
+            ssid = s_popup_ssids[idx % POPUP_SSID_COUNT];
+            if (idx % 4 == 0) {
+                for (int i = 0; i < 6; i++) bssid[i] = (uint8_t)(esp_random() & 0xff);
+                bssid[0] = (uint8_t)((bssid[0] & 0xfe) | 0x02);
+            }
+        }
         idx++;
         int len = build_beacon_frame(frame, bssid, ssid);
         esp_err_t e = esp_wifi_80211_tx(WIFI_IF_STA, frame, (uint16_t)len, true);
         if (e == ESP_OK) { s_beacon_sent++; s_beacon_last_err = 0; }
         else { s_beacon_last_err = (int)e; }
-        if (idx % 4 == 0) {
-            for (int i = 0; i < 6; i++) bssid[i] = (uint8_t)(esp_random() & 0xff);
-            bssid[0] = (uint8_t)((bssid[0] & 0xfe) | 0x02);
-        }
         vTaskDelay(pdMS_TO_TICKS(100));
     }
     s_beacon_on = false;
