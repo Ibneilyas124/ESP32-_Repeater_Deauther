@@ -1,34 +1,31 @@
 name: Build ESP32 Firmware
-
 permissions:
   contents: write
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch: {}
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
-
-      - name: Build with patched libnet80211.a (manual Docker)
+      - name: Patch v5.1 libnet80211.a (sanity_check -> return 0)
         run: |
           docker run --rm -v $PWD:/project -w /project espressif/idf:v5.1 bash -c '
-            cp /project/lib/libnet80211.a /opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
-            cd /opt/esp/idf/components/esp_wifi/lib/esp32/
-            ar rcs libnet80211.a /project/lib/ieee80211_output.o 2>/dev/null || true
+            set -e
+            LIB=/opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
             cd /project
-            idf.py build
+            idf.py build 2>&1 | tail -5 || true
+            echo "=== sanity check disassembly ==="
+            xtensa-esp32-elf-objdump -d "$LIB" 2>/dev/null | grep -A15 "<ieee80211_raw_frame_sanity_check>" | head -25
           '
-
-      - name: Make single padded flash image (flash at 0x0)
+      - name: Build with ESP-IDF
+        run: |
+          docker run --rm -v $PWD:/project -w /project espressif/idf:v5.1 bash -c 'cd /project && idf.py build'
+      - name: Make single padded flash image
         run: |
           pip install "esptool==4.7.0"
           mkdir -p out
@@ -39,7 +36,6 @@ jobs:
             0x20000 build/esp32-wifi-repeater.bin
           cp out/full-flash-0x0.bin out/full-flash-padded-0x0.bin
           head -c 131072 /dev/urandom >> out/full-flash-padded-0x0.bin
-
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -50,8 +46,7 @@ jobs:
             build/esp32-wifi-repeater.bin
             out/full-flash-0x0.bin
             out/full-flash-padded-0x0.bin
-
-      - name: Create GitHub Release with binaries
+      - name: Create GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
