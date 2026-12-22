@@ -3761,13 +3761,13 @@ static void deauth_normal_task(void *arg) {
         if (now_ms >= state_until) {
             if (state == 0) {
                 state = 1;
-                state_until = now_ms + 10000;
+                state_until = now_ms + 20000;
             } else if (state == 1) {
                 state = 2;
-                state_until = now_ms + 10000;
+                state_until = now_ms + 20000;
             } else {
                 state = 1;
-                state_until = now_ms + 10000;
+                state_until = now_ms + 20000;
             }
         }
 
