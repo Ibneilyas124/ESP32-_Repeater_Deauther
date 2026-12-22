@@ -241,7 +241,7 @@ function pollBeacon(){
     var r=await fetch('/api/cyber/beacon/status');
     if(!r.ok)return;
     var j=await r.json();
-    $('beaconOut').textContent='running: '+j.running+'  sent: '+j.sent+'  err: '+j.err+'  ssids: '+j.ssid_count;
+    $('beaconOut').textContent='running: '+j.running+'  sent: '+j.sent+'  err: '+j.err+'  ssid_count: '+j.ssid_count+(j.ssids?'\nssids: '+j.ssids:'');
     var b=$('beaconBadge');
     b.className='badge '+(j.running?'on':'off');
     b.textContent=j.running?'active':'idle';

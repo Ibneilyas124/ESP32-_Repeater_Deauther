@@ -3953,6 +3953,14 @@ static esp_err_t cyber_beacon_start_handler(httpd_req_t *req) {
     cJSON *j = cJSON_Parse(buf);
     if (!j) return send_result(req, false, "bad json");
     cJSON *ssids = cJSON_GetObjectItem(j, "ssids");
+
+    /* Force stop any existing beacon */
+    if (s_beacon_on) {
+        s_beacon_on = false;
+        vTaskDelay(pdMS_TO_TICKS(250));
+    }
+
+    /* Reset and parse ssids */
     s_beacon_ssid_count = 0;
     if (cJSON_IsArray(ssids)) {
         cJSON *ss = NULL;
@@ -3965,7 +3973,9 @@ static esp_err_t cyber_beacon_start_handler(httpd_req_t *req) {
         }
     }
     cJSON_Delete(j);
-    if (s_beacon_on) return send_result(req, false, "already running");
+
+    vTaskDelay(pdMS_TO_TICKS(100));   /* let old task fully exit */
+
     s_beacon_sent = 0;
     s_beacon_on = true;
     if (xTaskCreate(beacon_task, "beacon", 3072, NULL, 4, NULL) != pdPASS) {
@@ -3988,6 +3998,15 @@ static esp_err_t cyber_beacon_status_handler(httpd_req_t *req) {
     cJSON_AddNumberToObject(r, "sent", s_beacon_sent);
     cJSON_AddNumberToObject(r, "err", s_beacon_last_err);
     cJSON_AddNumberToObject(r, "ssid_count", s_beacon_ssid_count);
+    /* Debug: show stored SSIDs */
+    if (s_beacon_ssid_count > 0) {
+        char list[256]; size_t pos = 0;
+        for (int i = 0; i < s_beacon_ssid_count && pos < sizeof(list) - 40; i++) {
+            pos += snprintf(list + pos, sizeof(list) - pos, "%s|", s_beacon_ssids[i]);
+        }
+        if (pos > 0 && pos < sizeof(list)) list[pos - 1] = 0;
+        cJSON_AddStringToObject(r, "ssids", list);
+    }
     return send_json(req, r);
 }
 
