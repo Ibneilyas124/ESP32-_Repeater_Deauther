@@ -3813,7 +3813,8 @@ static esp_err_t cyber_deauth_start_handler(httpd_req_t *req) {
     if (!cJSON_IsArray(targets)) { cJSON_Delete(j); return send_result(req, false, "targets array required"); }
     int m = (cJSON_IsString(mode) && strcmp(mode->valuestring, "aggressive") == 0) ? 1 : 0;
     int dur_s = cJSON_IsNumber(dur) ? dur->valueint : 5;
-    if (dur_s < 1) dur_s = 1; if (dur_s > 3600) dur_s = 3600;
+    if (dur_s < 1) { dur_s = 1; }
+    if (dur_s > 3600) { dur_s = 3600; }
     for (int i = 0; i < DEAUTH_MAX_TARGETS; i++) s_deauth_targets[i].active = false;
     vTaskDelay(pdMS_TO_TICKS(100));
     s_deauth_attack_count = 0;
