@@ -57,6 +57,17 @@ pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;f
 </div>
 
 <div class="card">
+  <h2>Beacon Spam <span id="beaconBadge" class="badge off">idle</span></h2>
+  <div class="row">
+    <button class="r" onclick="startBeacon(true)">Start (Popups)</button>
+    <button class="r" onclick="startBeacon(false)">Start (Clone Selected)</button>
+    <button class="g" onclick="stopBeacon()">Stop</button>
+  </div>
+  <pre id="beaconOut">Idle.</pre>
+  <div class="note">Popup mode: hardcoded SSIDs (iPhone, Free WiFi, etc.). Clone mode: selected AP ka SSID use hoga, random BSSID per beacon. Jab tak Stop.</div>
+</div>
+
+<div class="card">
   <h2>Status <span id="atkBadge" class="badge off">idle</span></h2>
   <pre id="atkOut">Idle.</pre>
 </div>
@@ -201,5 +212,41 @@ function pollCap(){
   },2000);
 }
 async function doPmkDownload(){window.location='/api/cyber/pmkid'}
+async function startBeacon(popup){
+  var ssids=[];
+  if(!popup){
+    var sel=getSelected();
+    if(!sel.length){alert('Pehle target(s) select karein (clone ke liye)');return}
+    sel.forEach(function(t){
+      for(var i=0;i<scanNets.length;i++){
+        if(scanNets[i].bssid===t.bssid && scanNets[i].ssid && scanNets[i].ssid.length){
+          ssids.push(scanNets[i].ssid);break;
+        }
+      }
+    });
+    if(!ssids.length){alert('Selected targets mein koi named SSID nahi mila (hidden/empty)');return}
+  }
+  var r=await fetch('/api/cyber/beacon/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssids:ssids})});
+  if(r.ok){$('beaconOut').textContent='Beacon started'+(popup?' (popups)':' ('+ssids.length+' cloned)')+'.';pollBeacon();}
+  else $('beaconOut').textContent='fail: '+await r.text();
+}
+async function stopBeacon(){
+  await fetch('/api/cyber/beacon/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  $('beaconOut').textContent='Stopped.';
+}
+var beaconIv=null;
+function pollBeacon(){
+  if(beaconIv)clearInterval(beaconIv);
+  beaconIv=setInterval(async function(){
+    var r=await fetch('/api/cyber/beacon/status');
+    if(!r.ok)return;
+    var j=await r.json();
+    $('beaconOut').textContent='running: '+j.running+'  sent: '+j.sent+'  err: '+j.err+'  ssids: '+j.ssid_count;
+    var b=$('beaconBadge');
+    b.className='badge '+(j.running?'on':'off');
+    b.textContent=j.running?'active':'idle';
+    if(!j.running){clearInterval(beaconIv);}
+  },1000);
+}
 async function doPcapDownload(){window.location='/api/cyber/pcap'}
 </script></body></html>
