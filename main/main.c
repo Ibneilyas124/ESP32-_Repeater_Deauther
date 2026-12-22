@@ -3547,10 +3547,11 @@ static esp_err_t tools_get_handler(httpd_req_t *req) {
 }
 
 /* ================= Cyber page (Hydra-like) ================= */
-#define CYBER_PASSWORD "Falcon@123"
+#define CYBER_PASSWORD ""
 static char s_cyber_token[64] = "";
 
 static bool cyber_check_session(httpd_req_t *req) {
+    if (CYBER_PASSWORD[0] == 0) return true;   /* password blank = open access (testing) */
     char cookie[160];
     if (!s_cyber_token[0]) return false;
     if (httpd_req_get_hdr_value_str(req, "Cookie", cookie, sizeof(cookie)) != ESP_OK) return false;

@@ -62,7 +62,14 @@ pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;f
 </div>
 </div>
 <script>
+/* auto-login */
 function $(id){return document.getElementById(id)}
+(async function(){
+  try{
+    var r=await fetch('/api/cyber/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:''})});
+    if(r.ok){var lv=$('loginView'),tv=$('toolView');if(lv)lv.style.display='none';if(tv)tv.style.display='block';}
+  }catch(e){}
+})();
 async function doLogin(){
   var p=$('pw').value;
   if(!p){$('loginMsg').textContent='Password likhein';return}
