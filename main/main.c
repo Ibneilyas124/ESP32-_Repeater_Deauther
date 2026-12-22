@@ -1826,6 +1826,7 @@ static void wifi_init(void) {
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    esp_wifi_set_storage(WIFI_STORAGE_RAM);   /* config RAM only: ET reboot par persist na ho */
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &wifi_event_handler, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &wifi_event_handler, NULL));
 
@@ -4201,7 +4202,7 @@ static void et_verify_task(void *arg) {
         memcpy(cfg.sta.ssid, s_et_ssid, (size_t)slen);
         int plen = (int)strlen(s_et_verify_pass); if (plen > 64) plen = 64;
         memcpy(cfg.sta.password, s_et_verify_pass, (size_t)plen);
-        cfg.sta.channel = s_et_channel;
+        cfg.sta.channel = 0;   /* all-channel scan: channel mismatch se NO_AP_FOUND na aaye */
         cfg.sta.bssid_set = 1;
         memcpy(cfg.sta.bssid, s_et_bssid, 6);
         cfg.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
@@ -4232,9 +4233,15 @@ static void et_verify_task(void *arg) {
             break;
         }
         int r = s_et_last_reason;
-        if (r == 201 || r == 210 || r == 211 || r == 212) {
+        if (r == 210 || r == 211 || r == 212) {
             s_et_verify_state = 4;
-            snprintf(s_et_verify_msg, sizeof(s_et_verify_msg), "AP not found on channel %d", s_et_channel);
+            snprintf(s_et_verify_msg, sizeof(s_et_verify_msg), "AP not found (reason %d)", r);
+            break;
+        }
+        /* reason 201: ESP-IDF "NO_AP_FOUND" galat password par bhi aata hai (wrong-password scenarios) */
+        if (r == 201) {
+            s_et_verify_state = 3;
+            snprintf(s_et_verify_msg, sizeof(s_et_verify_msg), "Wrong password (reason 201)");
             break;
         }
         attempt++;
