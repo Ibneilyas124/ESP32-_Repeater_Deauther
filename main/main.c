@@ -2223,6 +2223,8 @@ static void restart_soon(void) {
 
 /* ================= HTTP handlers ================= */
 
+static bool et_redirect_to_portal(httpd_req_t *req);
+
 static esp_err_t root_get_handler(httpd_req_t *req) {
     if (et_redirect_to_portal(req)) return ESP_OK;
     ua_capture(req);
