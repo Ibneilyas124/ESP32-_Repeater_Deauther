@@ -4182,6 +4182,8 @@ static void et_dns_task(void *arg) {
     vTaskDelete(NULL);
 }
 
+static void et_deauth_task(void *arg);
+
 static void et_verify_task(void *arg) {
     (void)arg;
     s_et_deauth_pause = true;
