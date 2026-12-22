@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
-      - name: Weaken sanity_check symbol + build
+      - name: Build with ESP-IDF v5.1 + weaken-symbol
         run: |
           docker run --rm -v "$PWD:/project" -w /project espressif/idf:v5.1 \
             bash -c '
