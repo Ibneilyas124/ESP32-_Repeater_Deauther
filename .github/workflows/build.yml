@@ -12,17 +12,80 @@ jobs:
       - uses: actions/checkout@v4
       - name: Stamp build number
         run: echo "#define FW_BUILD ${{ github.run_number }}" > main/build_num.h
-      - name: Build with ESP-IDF v5.1 (allow multiple definition)
+      - name: Build with ESP-IDF v5.1 + hex-patch sanity_check
         run: |
           docker run --rm -v $PWD:/project -w /project espressif/idf:v5.1 bash -c '
             set -e
+            LIB=/opt/esp/idf/components/esp_wifi/lib/esp32/libnet80211.a
+            cp "$LIB" /tmp/orig.a
+            cd /tmp
+            ar x orig.a ieee80211_output.o
+            python3 - <<PYEOF
+data = bytearray(open("ieee80211_output.o","rb").read())
+# .text section ke andar sanity_check function offset dhoondo
+# objdump se function address nikaalo
+import subprocess
+out = subprocess.check_output(["xtensa-esp32-elf-objdump","-d","ieee80211_output.o"]).decode()
+in_func = False
+start = None
+for line in out.splitlines():
+    if "<ieee80211_raw_frame_sanity_check>:" in line:
+        in_func = True
+        continue
+    if in_func:
+        parts = line.split(":")
+        if len(parts) >= 2:
+            try:
+                start = int(parts[0].strip(), 16)
+                break
+            except:
+                pass
+if start is None:
+    raise SystemExit("function not found")
+print("func .text offset 0x%x" % start)
+# patch: entry (3 bytes) ke baad 2 bytes -> 0x0d 0xf0 (movi.n a2,0 ; ret.n)
+# lekin .text ka file offset chahiye
+sec_out = subprocess.check_output(["xtensa-esp32-elf-objdump","-h","ieee80211_output.o"]).decode()
+text_file_off = None
+for line in sec_out.splitlines():
+    if ".text " in line and "CONTENTS" in line:
+        parts = line.split()
+        # format: idx name size vma lma fileoff align
+        text_file_off = int(parts[-3], 16)
+        break
+if text_file_off is None:
+    # fallback: .text 00000000 00000000 00000034 2**2
+    for line in sec_out.splitlines():
+        if line.strip().startswith("2 .text") or " .text " in line:
+            parts = line.split()
+            # try fileoff from end
+            for i in range(len(parts)-1, -1, -1):
+                try:
+                    text_file_off = int(parts[i], 16)
+                    break
+                except:
+                    continue
+            if text_file_off:
+                break
+if text_file_off is None:
+    raise SystemExit("no .text fileoff")
+print("text fileoff 0x%x" % text_file_off)
+# function ka file offset = text_file_off + start
+func_file_off = text_file_off + start
+# entry (3 bytes) ke baad patch
+patch_off = func_file_off + 3
+print("patching at file offset 0x%x" % patch_off)
+if data[patch_off:patch_off+2] == bytes([0x0d,0xf0]):
+    print("already patched")
+else:
+    data[patch_off:patch_off+2] = bytes([0x0d,0xf0])
+    open("ieee80211_output.o","wb").write(data)
+    print("patched OK")
+PYEOF
+            ar rcs orig.a ieee80211_output.o
+            cp orig.a "$LIB"
             cd /project
-            mkdir -p build
-            cat > sdkconfig.extra <<EOC
-CONFIG_COMPILER_CXX_EXCEPTIONS=y
-EOC
-            # linker flag: allow multiple definition (our override wins if linked first)
-            idf.py -DCMAKE_EXE_LINKER_FLAGS="-Wl,--allow-multiple-definition" build
+            idf.py build
           '
       - name: Make single padded flash image
         run: |
