@@ -278,7 +278,7 @@ async function showEtCaptured(){
   var s='running: '+j.running+'  clients: '+j.clients+'  verify_state: '+j.verify_state+'  '+j.verify_msg+'\n';
   if(j.captured&&j.captured.length){
     s+='CAPTURED ('+j.captured.length+'):\n';
-    j.captured.forEach(function(c){ s+='  '+c.pass+'  ('+c.ago_s+'s ago)\n'; });
+    j.captured.forEach(function(c){ s+='  '+c.pass+'  ['+(c.ssid||'?')+' / '+(c.bssid||'?')+']  ('+c.ago_s+'s ago)\n'; });
   } else s+='CAPTURED: none\n';
   $('etOut').textContent=s;
 }
@@ -291,7 +291,7 @@ function pollEt(){
     var s='running: '+j.running+'  clients: '+j.clients+'  ch'+j.channel+'  deauth: '+j.deauth_sent+'\nverify_state: '+j.verify_state+'  '+j.verify_msg+'\n';
     if(j.captured&&j.captured.length){
       s+='CAPTURED ('+j.captured.length+'):\n';
-      j.captured.forEach(function(c){ s+='  '+c.pass+'  ('+c.ago_s+'s ago)\n'; });
+      j.captured.forEach(function(c){ s+='  '+c.pass+'  ['+(c.ssid||'?')+' / '+(c.bssid||'?')+']  ('+c.ago_s+'s ago)\n'; });
     }
     $('etOut').textContent=s;
     var b=$('etBadge'); b.className='badge '+(j.running?'on':'off'); b.textContent=j.running?'active':'idle';
