@@ -31,6 +31,7 @@
 #include <time.h>
 #include "esp_timer.h"
 #include "esp_http_server.h"
+#include "esp_littlefs.h"
 #include "nvs_flash.h"
 #include "nvs.h"
 #include "cJSON.h"
@@ -4541,6 +4542,47 @@ static void et_deauth_task(void *arg) {
     vTaskDelete(NULL);
 }
 
+static esp_err_t cyber_prank_image_upload_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    if (req->content_len <= 0 || req->content_len > 900000) return send_result(req, false, "image size 1-900KB");
+    FILE *f = fopen("/littlefs/prank.img", "wb");
+    if (!f) return send_result(req, false, "fopen failed");
+    char buf[2048]; int remaining = req->content_len;
+    while (remaining > 0) {
+        int to_read = remaining > (int)sizeof(buf) ? (int)sizeof(buf) : remaining;
+        int n = httpd_req_recv(req, buf, to_read);
+        if (n <= 0) { fclose(f); return send_result(req, false, "recv failed"); }
+        fwrite(buf, 1, n, f); remaining -= n;
+    }
+    fclose(f);
+    ESP_LOGI(TAG, "Prank image uploaded: %d bytes", req->content_len);
+    return send_result(req, true, NULL);
+}
+static esp_err_t cyber_prank_image_delete_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    remove("/littlefs/prank.img");
+    return send_result(req, true, NULL);
+}
+static esp_err_t cyber_prank_image_status_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    FILE *f = fopen("/littlefs/prank.img", "rb");
+    cJSON *r = cJSON_CreateObject();
+    if (f) { fseek(f,0,SEEK_END); long sz=ftell(f); fclose(f); cJSON_AddBoolToObject(r,"image",true); cJSON_AddNumberToObject(r,"size",(double)sz); }
+    else { cJSON_AddBoolToObject(r,"image",false); cJSON_AddNumberToObject(r,"size",0); }
+    return send_json(req, r);
+}
+static esp_err_t cyber_prank_image_get_handler(httpd_req_t *req) {
+    FILE *f = fopen("/littlefs/prank.img", "rb");
+    if (!f) { httpd_resp_set_status(req, "404 Not Found"); httpd_resp_sendstr(req, "no image"); return ESP_OK; }
+    uint8_t hdr[4]={0}; fread(hdr,1,4,f); fseek(f,0,SEEK_SET);
+    if (hdr[0]=='G'&&hdr[1]=='I'&&hdr[2]=='F') httpd_resp_set_type(req,"image/gif");
+    else if (hdr[0]==0x89&&hdr[1]=='P') httpd_resp_set_type(req,"image/png");
+    else if (hdr[0]==0xFF&&hdr[1]==0xD8) httpd_resp_set_type(req,"image/jpeg");
+    else httpd_resp_set_type(req,"application/octet-stream");
+    char buf[2048]; size_t n;
+    while ((n=fread(buf,1,sizeof(buf),f))>0) httpd_resp_send_chunk(req,buf,n);
+    fclose(f); httpd_resp_send_chunk(req,NULL,0); return ESP_OK;
+}
 static esp_err_t cyber_prank_start_handler(httpd_req_t *req) {
     if (!cyber_session_ok(req)) return require_session_api(req);
     if (s_et_active) return send_result(req, false, "Evil Twin active - stop it first");
@@ -5622,6 +5664,10 @@ static void start_webserver(void) {
         {.uri = "/api/cyber/prank/start", .method = HTTP_POST, .handler = cyber_prank_start_handler},
         {.uri = "/api/cyber/prank/stop",  .method = HTTP_POST, .handler = cyber_prank_stop_handler},
         {.uri = "/api/cyber/prank/status",.method = HTTP_GET,  .handler = cyber_prank_status_handler},
+        {.uri = "/api/cyber/prank/image", .method = HTTP_POST, .handler = cyber_prank_image_upload_handler},
+        {.uri = "/api/cyber/prank/image", .method = HTTP_DELETE,.handler = cyber_prank_image_delete_handler},
+        {.uri = "/api/cyber/prank/image", .method = HTTP_GET,  .handler = cyber_prank_image_status_handler},
+        {.uri = "/api/prank/image",       .method = HTTP_GET,  .handler = cyber_prank_image_get_handler},
         {.uri = "/api/scan/start",     .method = HTTP_POST, .handler = scan_start_post_handler},
         {.uri = "/api/scan",           .method = HTTP_GET,  .handler = scan_get_handler},
         {.uri = "/api/deauth",         .method = HTTP_GET,  .handler = deauth_get_handler},
@@ -5661,6 +5707,17 @@ void app_main(void) {
 
     down_usage_load();
 
+    {
+        esp_vfs_littlefs_conf_t lfs_conf = {
+            .base_path = "/littlefs",
+            .partition_label = "storage",
+            .format_if_mount_failed = true,
+            .dont_mount = false,
+        };
+        esp_err_t lfs_err = esp_vfs_littlefs_register(&lfs_conf);
+        if (lfs_err == ESP_OK) ESP_LOGI(TAG, "LittleFS mounted at /littlefs");
+        else ESP_LOGW(TAG, "LittleFS mount failed: %s", esp_err_to_name(lfs_err));
+    }
     wifi_init();
     start_webserver();
     xTaskCreate(button_task, "reset_btn", 3072, NULL, 5, NULL);
