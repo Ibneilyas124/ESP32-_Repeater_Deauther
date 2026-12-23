@@ -2278,9 +2278,7 @@ static bool et_redirect_to_portal(httpd_req_t *req) {
         size_t i = 0;
         while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
         uri[i] = 0;
-        if (strncmp(uri, "/prank/portal", 13) == 0 || strncmp(uri, "/api/prank/text", 15) == 0 ||
-            strcmp(uri, "/api/cyber/prank/status") == 0 || strcmp(uri, "/api/cyber/prank/stop") == 0)
-            return false;
+        if (strncmp(uri, "/prank/portal", 13) == 0 || strncmp(uri, "/api/prank/text", 15) == 0) return false;
         if (strcmp(uri, "/cyber") == 0 || strcmp(uri, "/cyber/") == 0 || strncmp(uri, "/api/cyber/", 11) == 0) return false;
         if (strncmp(uri, "/api/", 5) == 0) return false;
         httpd_resp_set_status(req, "302 Found");
@@ -4754,6 +4752,14 @@ static esp_err_t cyber_et_status_handler(httpd_req_t *req) {
 static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
     if (s_prank_on) {
         const char *u = req->uri;
+        if (strncmp(u, "/generate_204", 13) == 0 || strncmp(u, "/gen_204", 8) == 0 ||
+            strncmp(u, "/hotspot-detect.html", 20) == 0 || strncmp(u, "/connecttest.txt", 16) == 0 ||
+            strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0) {
+            httpd_resp_set_status(req, "302 Found");
+            httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
+            httpd_resp_send(req, NULL, 0);
+            return ESP_OK;
+        }
         if (strncmp(u, "/prank/portal", 13) == 0) {
             httpd_resp_set_type(req, "text/html");
             httpd_resp_send(req, prank_html_start, HTTPD_RESP_USE_STRLEN);
