@@ -1,0 +1,3 @@
+dependencies:
+  idf: ">=5.1"
+  joltwallet/esp_littlefs: "^1.14.4"
