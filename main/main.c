@@ -4375,7 +4375,7 @@ static void et_dns_task(void *arg) {
     uint32_t answer_ip = tmp.addr;
     uint8_t buf[512];
     uint8_t resp[512];
-    while (s_et_dns_run && s_et_active) {
+    while (s_et_dns_run && (s_et_active || s_prank_on)) {
         struct pollfd pfd;
         pfd.fd = sock;
         pfd.events = POLLIN;
