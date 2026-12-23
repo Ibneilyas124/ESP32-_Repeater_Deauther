@@ -4750,6 +4750,19 @@ static esp_err_t cyber_et_status_handler(httpd_req_t *req) {
 }
 
 static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
+    if (s_prank_on) {
+        const char *u = req->uri;
+        if (strncmp(u, "/prank/portal", 13) == 0) {
+            httpd_resp_set_type(req, "text/html");
+            httpd_resp_send(req, prank_html_start, HTTPD_RESP_USE_STRLEN);
+            return ESP_OK;
+        }
+        if (strncmp(u, "/api/prank/text", 15) == 0) {
+            httpd_resp_set_type(req, "text/plain; charset=utf-8");
+            httpd_resp_sendstr(req, s_prank_text);
+            return ESP_OK;
+        }
+    }
     if (!s_et_active) {
         httpd_resp_set_status(req, "404 Not Found");
         httpd_resp_set_type(req, "text/plain");
