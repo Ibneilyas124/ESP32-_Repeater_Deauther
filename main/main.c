@@ -2281,7 +2281,7 @@ static bool et_redirect_to_portal(httpd_req_t *req) {
             while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
             uri[i] = 0; l = i;
         }
-        if (strcmp(uri, "/prank/portal") == 0 || strcmp(uri, "/api/prank/text") == 0 ||
+        if (strncmp(uri, "/prank/portal", 13) == 0 || strncmp(uri, "/api/prank/text", 15) == 0 ||
             strcmp(uri, "/api/cyber/prank/status") == 0 || strcmp(uri, "/api/cyber/prank/stop") == 0)
             return false;
         if (strcmp(uri, "/cyber") == 0 || strcmp(uri, "/cyber/") == 0 || strncmp(uri, "/api/cyber/", 11) == 0) return false;
@@ -4757,12 +4757,12 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
         return ESP_OK;
     }
     const char *uri = req->uri;
-    if (strcmp(uri, "/prank/portal") == 0 && s_prank_on) {
+    if (strncmp(uri, "/prank/portal", 13) == 0 && s_prank_on) {
         httpd_resp_set_type(req, "text/html");
         httpd_resp_send(req, prank_html_start, HTTPD_RESP_USE_STRLEN);
         return ESP_OK;
     }
-    if (strcmp(uri, "/api/prank/text") == 0) {
+    if (strncmp(uri, "/api/prank/text", 15) == 0) {
         httpd_resp_set_type(req, "text/plain; charset=utf-8");
         httpd_resp_sendstr(req, s_prank_text);
         return ESP_OK;
