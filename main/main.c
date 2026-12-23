@@ -1497,6 +1497,17 @@ static esp_err_t sta_rx_counter(void *buffer, uint16_t len, void *eb) {
 
 static int eapol_classify(const uint8_t *f, uint16_t len, uint8_t *pmkid_out, uint8_t bssid_out[6], uint8_t sta_out[6]);
 
+/* ---- Ghost Mode (forward decls: sniffer_cb in se pehle hai) ---- */
+#define GHOST_MAX_SSIDS 16
+static char s_ghost_ssids[GHOST_MAX_SSIDS][33];
+static volatile int s_ghost_ssid_count = 0;
+static volatile bool s_ghost_on = false;
+static volatile int s_ghost_beacons_sent = 0;
+static volatile int s_ghost_probes_seen = 0;
+static volatile int s_ghost_last_err = 0;
+static uint8_t s_ghost_bssid[6];
+static void ghost_record_ssid(const char *ssid, int len);
+
 static void wifi_sniffer_cb(void *buf, wifi_promiscuous_pkt_type_t type) {
     wifi_promiscuous_pkt_t *pkt = (wifi_promiscuous_pkt_t *)buf;
     if (pkt->rx_ctrl.sig_len < 24) return;
@@ -4027,16 +4038,6 @@ static volatile bool s_beacon_on = false;
 static volatile int s_beacon_sent = 0;
 static volatile int s_beacon_last_err = 0;
 static uint16_t s_beacon_seq = 0;
-
-/* ---- Ghost Mode ---- */
-#define GHOST_MAX_SSIDS 16
-static char s_ghost_ssids[GHOST_MAX_SSIDS][33];
-static volatile int s_ghost_ssid_count = 0;
-static volatile bool s_ghost_on = false;
-static volatile int s_ghost_beacons_sent = 0;
-static volatile int s_ghost_probes_seen = 0;
-static volatile int s_ghost_last_err = 0;
-static uint8_t s_ghost_bssid[6];
 
 static void ghost_record_ssid(const char *ssid, int len) {
     if (len <= 0 || len > 32) return;
