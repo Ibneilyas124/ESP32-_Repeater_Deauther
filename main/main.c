@@ -4812,11 +4812,14 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
             httpd_resp_sendstr(req, s_prank_text);
             return ESP_OK;
         }
+        if (strncmp(u, "/api/prank/image", 16) == 0) {
+            return cyber_prank_image_get_handler(req);
+        }
         /* Captive portal probes + any other URI -> 302 to portal */
         if (strncmp(u, "/generate_204", 13) == 0 || strncmp(u, "/gen_204", 8) == 0 ||
             strncmp(u, "/hotspot-detect.html", 20) == 0 || strncmp(u, "/connecttest.txt", 16) == 0 ||
             strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0 ||
-            (strncmp(u, "/prank/portal", 13) != 0 && strncmp(u, "/api/prank/text", 15) != 0)) {
+            (strncmp(u, "/prank/portal", 13) != 0 && strncmp(u, "/api/prank/text", 15) != 0 && strncmp(u, "/api/prank/image", 16) != 0)) {
             httpd_resp_set_status(req, "302 Found");
             httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
             httpd_resp_send(req, NULL, 0);
