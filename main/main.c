@@ -4590,17 +4590,20 @@ static esp_err_t cyber_prank_stop_handler(httpd_req_t *req) {
     if (!s_prank_on) return send_result(req, true, NULL);
     s_prank_on = false;
     s_et_dns_run = false;
-    vTaskDelay(pdMS_TO_TICKS(300));
+    vTaskDelay(pdMS_TO_TICKS(500));
     if (s_prank_have_saved) {
+        if (s_prank_saved_chan) esp_wifi_set_channel(s_prank_saved_chan, WIFI_SECOND_CHAN_NONE);
         esp_wifi_set_config(WIFI_IF_AP, &s_prank_saved_ap);
         s_prank_have_saved = false;
     }
     char dns1[16]; get_setting("dns1", dns1, sizeof(dns1));
     if (!dns1[0]) snprintf(dns1, sizeof(dns1), "8.8.8.8");
     et_set_ap_dns(dns1);
+    if (s_sta_connected) { esp_wifi_disconnect(); vTaskDelay(pdMS_TO_TICKS(300)); }
     sta_apply_network(s_cur_slot);
+    vTaskDelay(pdMS_TO_TICKS(200));
     esp_wifi_connect();
-    ESP_LOGI(TAG, "Prank Mode stopped");
+    ESP_LOGI(TAG, "Prank Mode stopped, repeater restored");
     return send_result(req, true, NULL);
 }
 
@@ -4760,6 +4763,15 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
         if (strncmp(u, "/api/prank/text", 15) == 0) {
             httpd_resp_set_type(req, "text/plain; charset=utf-8");
             httpd_resp_sendstr(req, s_prank_text);
+            return ESP_OK;
+        }
+        /* Captive portal probes -> 302 */
+        if (strncmp(u, "/generate_204", 13) == 0 || strncmp(u, "/gen_204", 8) == 0 ||
+            strncmp(u, "/hotspot-detect.html", 20) == 0 || strncmp(u, "/connecttest.txt", 16) == 0 ||
+            strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0) {
+            httpd_resp_set_status(req, "302 Found");
+            httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
+            httpd_resp_send(req, NULL, 0);
             return ESP_OK;
         }
     }
