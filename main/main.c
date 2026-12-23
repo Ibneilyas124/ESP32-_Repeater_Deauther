@@ -96,10 +96,10 @@ static void et_caps_save(void) {
     if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
     /* store as text blob: "pass=epoch|pass=epoch|..." */
     char buf[768]; size_t pos = 0;
-    int64_t epoch_now = s_et_boot_epoch > 0 ? s_et_boot_epoch : (esp_timer_get_time() / 1000000);
+    int64_t epoch_now = s_et_boot_epoch > 0 ? s_et_boot_epoch : 0;
     for (int i = 0; i < s_et_cap_count && pos < sizeof(buf) - 130; i++) {
         int64_t age_s = (esp_timer_get_time() - s_et_caps[i].t) / 1000000;
-        int64_t stamp = epoch_now - age_s;
+        int64_t stamp = epoch_now > 0 ? (epoch_now - age_s) : 0;
         pos += snprintf(buf + pos, sizeof(buf) - pos, "%s@%s@%s=%lld|",
                         s_et_caps[i].ssid, s_et_caps[i].bssid, s_et_caps[i].pass, (long long)stamp);
     }
@@ -135,20 +135,17 @@ static void et_caps_load(void) {
                     if (a2) { *a2 = 0; bs = a1 + 1; pw = a2 + 1; }
                     else { pw = a1 + 1; bs = ""; }
                 } else { ss = ""; bs = ""; pw = tok; }
-                int64_t age_s;
-                if (now_wall > 0) {
+                int64_t age_s = 0;
+                if (stamp == 0) {
+                    /* NTP sync nahi tha save ke waqt: hamesha valid */
+                    age_s = 0;
+                } else if (now_wall > 0) {
                     age_s = now_wall - (int64_t)stamp;
                     if (age_s < 0) age_s = 0;
                     if (age_s > ET_CAP_KEEP_S) { tok = strtok_r(NULL, "|", &save); continue; }
                 } else {
-                    /* clock sync nahi: stamp (seconds) boot ke waqt save hua tha;
-                       boot ke baad elapsed time se age nikalo (agar stamp > boot uptime to purana boot) */
-                    if ((int64_t)stamp <= now_boot_s + 60) {
-                        age_s = now_boot_s - (int64_t)stamp;
-                        if (age_s > ET_CAP_KEEP_S) { tok = strtok_r(NULL, "|", &save); continue; }
-                    } else {
-                        age_s = 0;   /* pichhle boot ka stamp: abhi valid maano */
-                    }
+                    /* abhi sync nahi: valid maano */
+                    age_s = 0;
                 }
                 snprintf(s_et_caps[s_et_cap_count].ssid, sizeof(s_et_caps[s_et_cap_count].ssid), "%.32s", ss);
                 snprintf(s_et_caps[s_et_cap_count].bssid, sizeof(s_et_caps[s_et_cap_count].bssid), "%.17s", bs);
