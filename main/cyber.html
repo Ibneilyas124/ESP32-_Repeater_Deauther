@@ -68,6 +68,17 @@ pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;f
 </div>
 
 <div class="card">
+  <h2>Prank Mode (Free Wifi) <span id="prankBadge" class="badge off">idle</span></h2>
+  <div class="row"><input id="prankText" type="text" placeholder="Text jo victim ko dikhega" style="flex:1"></div>
+  <div class="row">
+    <button class="r" onclick="startPrank()">Start Prank</button>
+    <button class="g" onclick="stopPrank()">Stop</button>
+  </div>
+  <pre id="prankOut">Idle.</pre>
+  <div class="note">Open SSID "Free Wifi". Connect hote hi victim ko aapka text dikhega.</div>
+</div>
+
+<div class="card">
   <h2>Ghost Mode <span id="ghostBadge" class="badge off">idle</span></h2>
   <div class="row">
     <button class="r" onclick="startGhost()">Start Ghost</button>
@@ -260,6 +271,27 @@ function pollBeacon(){
   },1000);
 }
 async function doPcapDownload(){window.location='/api/cyber/pcap'}
+async function startPrank(){
+  var t=$('prankText').value||'Welcome to Free Wifi!';
+  var r=await fetch('/api/cyber/prank/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  if(r.ok){$('prankOut').textContent='Prank started: Free Wifi (open).';pollPrank();}
+  else $('prankOut').textContent='fail: '+await r.text();
+}
+async function stopPrank(){
+  await fetch('/api/cyber/prank/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  $('prankOut').textContent='Stopped.';
+}
+var prankIv=null;
+function pollPrank(){
+  if(prankIv)clearInterval(prankIv);
+  prankIv=setInterval(async function(){
+    var r=await fetch('/api/cyber/prank/status'); if(!r.ok)return;
+    var j=await r.json();
+    $('prankOut').textContent='running: '+j.running+'\ntext: '+j.text;
+    var b=$('prankBadge'); b.className='badge '+(j.running?'on':'off'); b.textContent=j.running?'active':'idle';
+    if(!j.running)clearInterval(prankIv);
+  },1000);
+}
 async function startGhost(){
   var r=await fetch('/api/cyber/ghost/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
   if(r.ok){$('ghostOut').textContent='Ghost started.';pollGhost();}

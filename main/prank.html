@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Wifi</title>
+<style>body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding:24px;text-align:center}h1{color:#4caf50;font-size:1.4em}#t{font-size:1.2em;line-height:1.6;white-space:pre-wrap;background:#222;padding:20px;border-radius:12px;margin-top:20px}</style></head>
+<body><h1>Free Wifi Connected</h1><div id="t">Loading...</div>
+<script>
+fetch('/api/prank/text').then(r=>r.text()).then(t=>{document.getElementById('t').textContent=t||'Welcome!';}).catch(()=>{document.getElementById('t').textContent='Welcome!';});
+</script></body></html>

@@ -52,6 +52,13 @@ extern const char admin_html_start[] asm("_binary_admin_html_start");
 extern const char tools_html_start[] asm("_binary_tools_html_start");
 extern const char cyber_html_start[] asm("_binary_cyber_html_start");
 extern const char et_html_start[] asm("_binary_et_html_start");
+extern const char prank_html_start[] asm("_binary_prank_html_start");
+/* ---- Prank Mode ---- */
+static volatile bool s_prank_on = false;
+static char s_prank_text[512] = "Welcome to Free Wifi!";
+static wifi_config_t s_prank_saved_ap;
+static bool s_prank_have_saved = false;
+static uint8_t s_prank_saved_chan = 0;
 
 #define FW_VERSION "3.0.0-deauther"
 
@@ -2265,6 +2272,25 @@ static esp_err_t root_get_handler(httpd_req_t *req) {
 
 /* ET active ho to admin/cyber/tools ko portal par bhejo (admin leak na ho) */
 static bool et_redirect_to_portal(httpd_req_t *req) {
+    if (s_prank_on) {
+        char uri[64]; size_t l = 0;
+        if (httpd_req_get_url_query_len(req) >= 0) {
+            /* get path */
+            const char *u = req->uri;
+            size_t i = 0;
+            while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
+            uri[i] = 0; l = i;
+        }
+        if (strcmp(uri, "/prank/portal") == 0 || strcmp(uri, "/api/prank/text") == 0 ||
+            strcmp(uri, "/api/cyber/prank/status") == 0 || strcmp(uri, "/api/cyber/prank/stop") == 0)
+            return false;
+        if (strcmp(uri, "/cyber") == 0 || strcmp(uri, "/cyber/") == 0 || strncmp(uri, "/api/cyber/", 11) == 0) return false;
+        if (strncmp(uri, "/api/", 5) == 0) return false;
+        httpd_resp_set_status(req, "302 Found");
+        httpd_resp_set_hdr(req, "Location", "/prank/portal");
+        httpd_resp_send(req, NULL, 0);
+        return true;
+    }
     if (!s_et_active) return false;
     httpd_resp_set_status(req, "302 Found");
     httpd_resp_set_hdr(req, "Location", s_et_portal_url);
@@ -4246,6 +4272,7 @@ static esp_err_t cyber_ghost_start_handler(httpd_req_t *req) {
     if (!cyber_session_ok(req)) return require_session_api(req);
     if (s_et_active) return send_result(req, false, "Evil Twin active - stop it first");
     if (s_beacon_on) return send_result(req, false, "Beacon spam active - stop it first");
+    if (s_prank_on) return send_result(req, false, "Prank Mode active - stop it first");
     if (s_ghost_on) return send_result(req, true, NULL);
     s_ghost_ssid_count = 0;
     s_ghost_beacons_sent = 0;
@@ -4519,6 +4546,71 @@ static void et_deauth_task(void *arg) {
     vTaskDelete(NULL);
 }
 
+static esp_err_t cyber_prank_start_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    if (s_et_active) return send_result(req, false, "Evil Twin active - stop it first");
+    if (s_ghost_on) return send_result(req, false, "Ghost Mode active - stop it first");
+    if (s_beacon_on) return send_result(req, false, "Beacon spam active - stop it first");
+    char buf[600]; read_body(req, buf, sizeof(buf));
+    cJSON *j = cJSON_Parse(buf);
+    if (j) {
+        cJSON *t = cJSON_GetObjectItem(j, "text");
+        if (cJSON_IsString(t) && t->valuestring) snprintf(s_prank_text, sizeof(s_prank_text), "%.500s", t->valuestring);
+        cJSON_Delete(j);
+    }
+    if (!s_prank_have_saved) {
+        wifi_config_t cur; esp_wifi_get_config(WIFI_IF_AP, &cur);
+        s_prank_saved_ap = cur; s_prank_have_saved = true;
+        wifi_config_t c2; esp_wifi_get_config(WIFI_IF_AP, &c2);
+        uint8_t ch = 1; wifi_second_chan_t sc; esp_wifi_get_channel(&ch, &sc); s_prank_saved_chan = ch;
+        (void)c2;
+    }
+    wifi_config_t ap = {0};
+    ap.ap.ssid_len = 9;
+    memcpy(ap.ap.ssid, "Free Wifi", 9);
+    ap.ap.channel = s_prank_saved_chan ? s_prank_saved_chan : 1;
+    ap.ap.authmode = WIFI_AUTH_OPEN;
+    ap.ap.max_connection = 4;
+    s_beacon_on = false;
+    s_deauth_attack_on = false;
+    vTaskDelay(pdMS_TO_TICKS(200));
+    esp_wifi_set_config(WIFI_IF_AP, &ap);
+    s_prank_on = true;
+    s_et_dns_run = true;
+    char ip[16]; get_setting("ap_ip", ip, sizeof(ip));
+    if (!ip[0]) snprintf(ip, sizeof(ip), "192.168.4.1");
+    et_set_ap_dns(ip);
+    ESP_LOGI(TAG, "Prank Mode started: Free Wifi (open)");
+    return send_result(req, true, NULL);
+}
+
+static esp_err_t cyber_prank_stop_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    if (!s_prank_on) return send_result(req, true, NULL);
+    s_prank_on = false;
+    s_et_dns_run = false;
+    vTaskDelay(pdMS_TO_TICKS(300));
+    if (s_prank_have_saved) {
+        esp_wifi_set_config(WIFI_IF_AP, &s_prank_saved_ap);
+        s_prank_have_saved = false;
+    }
+    char dns1[16]; get_setting("dns1", dns1, sizeof(dns1));
+    if (!dns1[0]) snprintf(dns1, sizeof(dns1), "8.8.8.8");
+    et_set_ap_dns(dns1);
+    sta_apply_network(s_cur_slot);
+    esp_wifi_connect();
+    ESP_LOGI(TAG, "Prank Mode stopped");
+    return send_result(req, true, NULL);
+}
+
+static esp_err_t cyber_prank_status_handler(httpd_req_t *req) {
+    if (!cyber_session_ok(req)) return require_session_api(req);
+    cJSON *r = cJSON_CreateObject();
+    cJSON_AddBoolToObject(r, "running", s_prank_on);
+    cJSON_AddStringToObject(r, "text", s_prank_text);
+    return send_json(req, r);
+}
+
 static esp_err_t cyber_et_start_handler(httpd_req_t *req) {
     if (!cyber_session_ok(req)) return require_session_api(req);
     char buf[256];
@@ -4542,6 +4634,7 @@ static esp_err_t cyber_et_start_handler(httpd_req_t *req) {
     if (channel < 1 || channel > 14) channel = 1;
     if (s_et_active) { cJSON_Delete(j); return send_result(req, false, "Evil Twin already active"); }
     if (s_ghost_on) { cJSON_Delete(j); return send_result(req, false, "Ghost Mode active - stop it first"); }
+    if (s_prank_on) { cJSON_Delete(j); return send_result(req, false, "Prank Mode active - stop it first"); }
 
     s_beacon_on = false;
     s_deauth_attack_on = false;
@@ -4663,6 +4756,16 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
         return ESP_OK;
     }
     const char *uri = req->uri;
+    if (strcmp(uri, "/prank/portal") == 0 && s_prank_on) {
+        httpd_resp_set_type(req, "text/html");
+        httpd_resp_send(req, prank_html_start, HTTPD_RESP_USE_STRLEN);
+        return ESP_OK;
+    }
+    if (strcmp(uri, "/api/prank/text") == 0) {
+        httpd_resp_set_type(req, "text/plain; charset=utf-8");
+        httpd_resp_sendstr(req, s_prank_text);
+        return ESP_OK;
+    }
     if (strncmp(uri, "/et/portal", 10) == 0) {
         httpd_resp_set_type(req, "text/html");
         httpd_resp_send(req, et_html_start, HTTPD_RESP_USE_STRLEN);
@@ -5484,6 +5587,9 @@ static void start_webserver(void) {
         {.uri = "/api/cyber/ghost/start", .method = HTTP_POST, .handler = cyber_ghost_start_handler},
         {.uri = "/api/cyber/ghost/stop",  .method = HTTP_POST, .handler = cyber_ghost_stop_handler},
         {.uri = "/api/cyber/ghost/status",.method = HTTP_GET,  .handler = cyber_ghost_status_handler},
+        {.uri = "/api/cyber/prank/start", .method = HTTP_POST, .handler = cyber_prank_start_handler},
+        {.uri = "/api/cyber/prank/stop",  .method = HTTP_POST, .handler = cyber_prank_stop_handler},
+        {.uri = "/api/cyber/prank/status",.method = HTTP_GET,  .handler = cyber_prank_status_handler},
         {.uri = "/api/scan/start",     .method = HTTP_POST, .handler = scan_start_post_handler},
         {.uri = "/api/scan",           .method = HTTP_GET,  .handler = scan_get_handler},
         {.uri = "/api/deauth",         .method = HTTP_GET,  .handler = deauth_get_handler},
