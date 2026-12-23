@@ -2287,7 +2287,7 @@ static bool et_redirect_to_portal(httpd_req_t *req) {
         if (strcmp(uri, "/cyber") == 0 || strcmp(uri, "/cyber/") == 0 || strncmp(uri, "/api/cyber/", 11) == 0) return false;
         if (strncmp(uri, "/api/", 5) == 0) return false;
         httpd_resp_set_status(req, "302 Found");
-        httpd_resp_set_hdr(req, "Location", "/prank/portal");
+        httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
         httpd_resp_send(req, NULL, 0);
         return true;
     }
@@ -4579,6 +4579,8 @@ static esp_err_t cyber_prank_start_handler(httpd_req_t *req) {
     s_et_dns_run = true;
     char ip[16]; get_setting("ap_ip", ip, sizeof(ip));
     if (!ip[0]) snprintf(ip, sizeof(ip), "192.168.4.1");
+    snprintf(s_et_portal_url, sizeof(s_et_portal_url), "http://%s/prank/portal", ip);
+    snprintf(s_et_dns_ip, sizeof(s_et_dns_ip), "%.15s", ip);
     et_set_ap_dns(ip);
     xTaskCreate(et_dns_task, "et_dns", 4096, NULL, 3, NULL);
     ESP_LOGI(TAG, "Prank Mode started: Free Wifi (open)");
@@ -4765,10 +4767,11 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
             httpd_resp_sendstr(req, s_prank_text);
             return ESP_OK;
         }
-        /* Captive portal probes -> 302 */
+        /* Captive portal probes + any other URI -> 302 to portal */
         if (strncmp(u, "/generate_204", 13) == 0 || strncmp(u, "/gen_204", 8) == 0 ||
             strncmp(u, "/hotspot-detect.html", 20) == 0 || strncmp(u, "/connecttest.txt", 16) == 0 ||
-            strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0) {
+            strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0 ||
+            strncmp(u, "/prank/portal", 13) != 0 && strncmp(u, "/api/prank/text", 15) != 0) {
             httpd_resp_set_status(req, "302 Found");
             httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
             httpd_resp_send(req, NULL, 0);
