@@ -2274,13 +2274,10 @@ static esp_err_t root_get_handler(httpd_req_t *req) {
 static bool et_redirect_to_portal(httpd_req_t *req) {
     if (s_prank_on) {
         char uri[64];
-        if (req->uri) {
-            /* get path */
-            const char *u = req->uri;
-            size_t i = 0;
-            while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
-            uri[i] = 0;
-        }
+        const char *u = req->uri;
+        size_t i = 0;
+        while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
+        uri[i] = 0;
         if (strncmp(uri, "/prank/portal", 13) == 0 || strncmp(uri, "/api/prank/text", 15) == 0 ||
             strcmp(uri, "/api/cyber/prank/status") == 0 || strcmp(uri, "/api/cyber/prank/stop") == 0)
             return false;
