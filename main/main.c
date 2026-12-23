@@ -2273,13 +2273,13 @@ static esp_err_t root_get_handler(httpd_req_t *req) {
 /* ET active ho to admin/cyber/tools ko portal par bhejo (admin leak na ho) */
 static bool et_redirect_to_portal(httpd_req_t *req) {
     if (s_prank_on) {
-        char uri[64]; size_t l = 0;
-        if (httpd_req_get_url_query_len(req) >= 0) {
+        char uri[64];
+        if (req->uri) {
             /* get path */
             const char *u = req->uri;
             size_t i = 0;
             while (u[i] && u[i] != '?' && i < sizeof(uri)-1) { uri[i] = u[i]; i++; }
-            uri[i] = 0; l = i;
+            uri[i] = 0;
         }
         if (strncmp(uri, "/prank/portal", 13) == 0 || strncmp(uri, "/api/prank/text", 15) == 0 ||
             strcmp(uri, "/api/cyber/prank/status") == 0 || strcmp(uri, "/api/cyber/prank/stop") == 0)
@@ -4771,7 +4771,7 @@ static esp_err_t et_catchall_get_handler(httpd_req_t *req) {
         if (strncmp(u, "/generate_204", 13) == 0 || strncmp(u, "/gen_204", 8) == 0 ||
             strncmp(u, "/hotspot-detect.html", 20) == 0 || strncmp(u, "/connecttest.txt", 16) == 0 ||
             strncmp(u, "/ncsi.txt", 9) == 0 || strncmp(u, "/redirect", 9) == 0 ||
-            strncmp(u, "/prank/portal", 13) != 0 && strncmp(u, "/api/prank/text", 15) != 0) {
+            (strncmp(u, "/prank/portal", 13) != 0 && strncmp(u, "/api/prank/text", 15) != 0)) {
             httpd_resp_set_status(req, "302 Found");
             httpd_resp_set_hdr(req, "Location", "http://192.168.4.1/prank/portal");
             httpd_resp_send(req, NULL, 0);
