@@ -4580,6 +4580,7 @@ static esp_err_t cyber_prank_start_handler(httpd_req_t *req) {
     char ip[16]; get_setting("ap_ip", ip, sizeof(ip));
     if (!ip[0]) snprintf(ip, sizeof(ip), "192.168.4.1");
     et_set_ap_dns(ip);
+    xTaskCreate(et_dns_task, "et_dns", 4096, NULL, 3, NULL);
     ESP_LOGI(TAG, "Prank Mode started: Free Wifi (open)");
     return send_result(req, true, NULL);
 }
