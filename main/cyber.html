@@ -68,6 +68,16 @@ pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;f
 </div>
 
 <div class="card">
+  <h2>Ghost Mode <span id="ghostBadge" class="badge off">idle</span></h2>
+  <div class="row">
+    <button class="r" onclick="startGhost()">Start Ghost</button>
+    <button class="g" onclick="stopGhost()">Stop</button>
+  </div>
+  <pre id="ghostOut">Idle.</pre>
+  <div class="note">Aas paas ke devices ke probe requests se saved network names pakadta hai, un names ke beacon bhejta hai.</div>
+</div>
+
+<div class="card">
   <h2>Status <span id="atkBadge" class="badge off">idle</span></h2>
   <pre id="atkOut">Idle.</pre>
 </div>
@@ -250,6 +260,29 @@ function pollBeacon(){
   },1000);
 }
 async function doPcapDownload(){window.location='/api/cyber/pcap'}
+async function startGhost(){
+  var r=await fetch('/api/cyber/ghost/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(r.ok){$('ghostOut').textContent='Ghost started.';pollGhost();}
+  else $('ghostOut').textContent='fail: '+await r.text();
+}
+async function stopGhost(){
+  await fetch('/api/cyber/ghost/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  $('ghostOut').textContent='Stopped.';
+}
+var ghostIv=null;
+function pollGhost(){
+  if(ghostIv)clearInterval(ghostIv);
+  ghostIv=setInterval(async function(){
+    var r=await fetch('/api/cyber/ghost/status');
+    if(!r.ok)return;
+    var j=await r.json();
+    $('ghostOut').textContent='running: '+j.running+'  probes: '+j.probes_seen+'  beacons: '+j.beacons_sent+'  err: '+j.err+'  ssid_count: '+j.ssid_count+(j.ssids?'\nssids: '+j.ssids:'');
+    var b=$('ghostBadge');
+    b.className='badge '+(j.running?'on':'off');
+    b.textContent=j.running?'active':'idle';
+    if(!j.running){clearInterval(ghostIv);}
+  },1000);
+}
 
 async function startEt(){
   var t=getSelected();
