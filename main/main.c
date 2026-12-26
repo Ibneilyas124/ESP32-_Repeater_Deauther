@@ -4544,7 +4544,7 @@ static void et_deauth_task(void *arg) {
 
 static esp_err_t cyber_prank_image_upload_handler(httpd_req_t *req) {
     if (!cyber_session_ok(req)) return require_session_api(req);
-    if (req->content_len <= 0 || req->content_len > 900000) return send_result(req, false, "image size 1-900KB");
+    if (req->content_len <= 0 || req->content_len > 980000) return send_result(req, false, "image size 1-900KB");
     FILE *f = fopen("/littlefs/prank.img", "wb");
     if (!f) return send_result(req, false, "fopen failed");
     char buf[2048]; int remaining = req->content_len;
