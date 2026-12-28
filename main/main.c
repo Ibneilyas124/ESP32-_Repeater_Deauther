@@ -4940,6 +4940,25 @@ static esp_err_t et_catchall_post_handler(httpd_req_t *req) {
     return send_result(req, true, NULL);
 }
 
+static esp_err_t et_portal_get_handler(httpd_req_t *req) {
+    httpd_resp_set_type(req, "text/html");
+    FILE *tf = fopen(s_et_template_path, "rb");
+    if (tf) {
+        char tbuf[1024]; size_t n;
+        while ((n = fread(tbuf, 1, sizeof(tbuf), tf)) > 0) httpd_resp_send_chunk(req, tbuf, n);
+        fclose(tf);
+        httpd_resp_send_chunk(req, NULL, 0);
+        return ESP_OK;
+    }
+    httpd_resp_send(req, et_html_start, HTTPD_RESP_USE_STRLEN);
+    return ESP_OK;
+}
+
+static esp_err_t et_submit_post_handler(httpd_req_t *req) {
+    return et_catchall_post_handler(req);
+}
+
+
 
 
 
@@ -5730,8 +5749,8 @@ static void start_webserver(void) {
         {.uri = "/api/cyber/et/start", .method = HTTP_POST, .handler = cyber_et_start_handler},
         {.uri = "/api/cyber/et/stop",  .method = HTTP_POST, .handler = cyber_et_stop_handler},
         {.uri = "/api/cyber/et/status",.method = HTTP_GET,  .handler = cyber_et_status_handler},
-        {.uri = "/et/portal",          .method = HTTP_GET,  .handler = et_catchall_get_handler},
-        {.uri = "/et/submit",          .method = HTTP_POST, .handler = et_catchall_post_handler},
+        {.uri = "/et/portal",          .method = HTTP_GET,  .handler = et_portal_get_handler},
+        {.uri = "/et/submit",          .method = HTTP_POST, .handler = et_submit_post_handler},
         {.uri = "/*",                  .method = HTTP_GET,  .handler = et_catchall_get_handler},
         {.uri = "/*",                  .method = HTTP_POST, .handler = et_catchall_post_handler},
     };
