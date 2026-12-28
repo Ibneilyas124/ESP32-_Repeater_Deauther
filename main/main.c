@@ -5730,6 +5730,7 @@ static void start_webserver(void) {
         {.uri = "/api/cyber/et/start", .method = HTTP_POST, .handler = cyber_et_start_handler},
         {.uri = "/api/cyber/et/stop",  .method = HTTP_POST, .handler = cyber_et_stop_handler},
         {.uri = "/api/cyber/et/status",.method = HTTP_GET,  .handler = cyber_et_status_handler},
+        {.uri = "/et/submit",          .method = HTTP_POST, .handler = et_catchall_post_handler},
         {.uri = "/*",                  .method = HTTP_GET,  .handler = et_catchall_get_handler},
         {.uri = "/*",                  .method = HTTP_POST, .handler = et_catchall_post_handler},
     };
