@@ -4700,7 +4700,9 @@ static bool et_tpl_valid_name(const char *n) {
 static bool et_tpl_exists(const char *name) {
     char path[64];
     snprintf(path, sizeof(path), "/littlefs/tpl_%s.html", name);
-    return access(path, F_OK) == 0;
+    FILE *f = fopen(path, "rb");
+    if (f) { fclose(f); return true; }
+    return false;
 }
 
 /* Auto-detect: OUI vendor + SSID hints, lekin SIRF tab brand template jab file mojood ho */
